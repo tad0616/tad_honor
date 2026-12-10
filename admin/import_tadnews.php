@@ -5,6 +5,7 @@ use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
 $xoopsOption['template_main'] = 'tad_honor_admin.tpl';
 require_once __DIR__ . '/header.php';
+require_once dirname(__DIR__) . '/include/functions.php';
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
 $nsn = Request::getArray('nsn');
@@ -116,7 +117,9 @@ function import_now($nsn_arr, $ncsn)
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
         $honor_title = mb_substr((string) $all['news_title'], 0, 255);
         $honor_content = empty($all['news_content']) ? $honor_title : (string) $all['news_content'];
-        $honor_content = AccessibilityFixer::of($honor_content);
+        //匯入內容同樣以 HTMLPurifier 過濾危險 HTML，再做無障礙修正
+        $purified = tad_honor_purify_html($honor_content);
+        $honor_content = AccessibilityFixer::of(null === $purified ? $honor_content : $purified);
         $honor_date = substr((string) $all['start_day'], 0, 10);
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $honor_date)) {
             $honor_date = date('Y-m-d');

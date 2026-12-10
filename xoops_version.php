@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = _MI_TADHONOR_NAME;
 // $modversion['version'] = '2.0';
-$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '3.0.1-Stable' : '3.0.1';
+$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '3.1-Stable' : '3.1';
 $modversion['description'] = _MI_TADHONOR_DESC;
 $modversion['author'] = _MI_TADHONOR_AUTHOR;
 $modversion['credits'] = _MI_TADHONOR_CREDITS;

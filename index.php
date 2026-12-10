@@ -10,6 +10,7 @@ use XoopsModules\Tadtools\Utility;
 require_once __DIR__ . '/header.php';
 $xoopsOption['template_main'] = 'tad_honor_index.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
+require_once __DIR__ . '/include/functions.php';
 $json_file = XOOPS_ROOT_PATH . '/uploads/tad_honor_data.json';
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
@@ -115,21 +116,27 @@ function tad_honor_valid_url($url)
 //讀取並驗證表單輸入，避免未定義索引、超長欄位與不合法日期／連結
 function tad_honor_get_input()
 {
-    $honor_title = trim((string) ($_POST['honor_title'] ?? ''));
-    $honor_date = trim((string) ($_POST['honor_date'] ?? ''));
-    $honor_unit = trim((string) ($_POST['honor_unit'] ?? ''));
-    $honor_content = AccessibilityFixer::of((string) ($_POST['honor_content'] ?? ''));
-    $honor_url = tad_honor_valid_url($_POST['honor_url'] ?? '');
+    $honor_title = trim(Request::getString('honor_title', '', 'POST'));
+    $honor_date = trim(Request::getString('honor_date', '', 'POST'));
+    $honor_unit = trim(Request::getString('honor_unit', '', 'POST'));
+    //富文字內容需保留 HTML，使用 getText（getString 會剝除標籤），再以 HTMLPurifier 過濾危險內容
+    $raw_content = Request::getText('honor_content', '', 'POST');
+    $purified = tad_honor_purify_html($raw_content);
+    $honor_content = AccessibilityFixer::of(null === $purified ? $raw_content : $purified);
+    $honor_url = tad_honor_valid_url(Request::getString('honor_url', '', 'POST'));
 
+    //驗證失敗時回到原本的表單（編輯時保留流水號）
+    $honor_sn = Request::getInt('honor_sn', 0, 'POST');
+    $form_url = 'index.php?op=tad_honor_form' . ($honor_sn > 0 ? "&honor_sn={$honor_sn}" : '');
     if ('' === $honor_title) {
-        redirect_header('index.php?op=tad_honor_form', 3, _MD_TADHONOR_TITLE_REQUIRED);
+        redirect_header($form_url, 3, _MD_TADHONOR_TITLE_REQUIRED);
     }
     $date = DateTime::createFromFormat('Y-m-d', $honor_date);
     if (false === $date || $date->format('Y-m-d') !== $honor_date) {
-        redirect_header('index.php?op=tad_honor_form', 3, _MD_TADHONOR_INVALID_DATE);
+        redirect_header($form_url, 3, _MD_TADHONOR_INVALID_DATE);
     }
     if (null === $honor_url) {
-        redirect_header('index.php?op=tad_honor_form', 3, _MD_TADHONOR_INVALID_URL);
+        redirect_header($form_url, 3, _MD_TADHONOR_INVALID_URL);
     }
 
     return [
@@ -181,7 +188,10 @@ function show_one_tad_honor($honor_sn = 0)
     $honor_title = $myts->htmlSpecialChars($all['honor_title']);
     $honor_date = $myts->htmlSpecialChars($all['honor_date']);
     $honor_unit = $myts->htmlSpecialChars($all['honor_unit']);
-    $honor_content = $myts->displayTarea($all['honor_content'], 1, 1, 0, 1, 0);
+    //輸出前再過濾一次，涵蓋過濾機制上線前的舊資料與匯入資料；
+    //沒有 HTMLPurifier 時改為跳脫輸出，不輸出未過濾的 HTML
+    $purified = tad_honor_purify_html($myts->displayTarea($all['honor_content'], 1, 1, 0, 1, 0));
+    $honor_content = null === $purified ? nl2br($myts->htmlSpecialChars((string) $all['honor_content'])) : $purified;
     $honor_url = $myts->htmlSpecialChars(tad_honor_valid_url($all['honor_url']) ?? '');
     $honor_uid = (int) $all['honor_uid'];
 
@@ -444,6 +454,11 @@ function tad_honor_form($honor_sn = 0)
     $honor_date = $DBV['honor_date'] ?? date('Y-m-d');
     $honor_unit = $DBV['honor_unit'] ?? '';
     $honor_content = $DBV['honor_content'] ?? '';
+    //舊資料送進編輯器前也先過濾（CkEditor 只跳脫 &，未過濾的 HTML 可能跳出 textarea）
+    $purified = tad_honor_purify_html($honor_content);
+    if (null !== $purified) {
+        $honor_content = $purified;
+    }
     $honor_url = $DBV['honor_url'] ?? '';
     $honor_uid = isset($DBV['honor_uid']) ? (int) $DBV['honor_uid'] : ($xoopsUser ? (int) $xoopsUser->uid() : 0);
 
