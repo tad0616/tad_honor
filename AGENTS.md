@@ -25,7 +25,7 @@
 
 ## 編碼慣例
 
-- 使用 tadtools 的 `Utility`、`Wcag` 與 `Xmf\Request` 處理查詢、無障礙修正與輸入；介面以 Bootstrap 5 為主，列表使用 BootstrapTable。
+- 使用 tadtools 的 `Utility`、`AccessibilityFixer` 與 `Xmf\Request` 處理查詢、無障礙修正與輸入；無障礙修正一律使用 `AccessibilityFixer::of()`，不得使用 `Wcag::amend()`；介面以 Bootstrap 5 為主，列表使用 BootstrapTable。
 - 列表資料快取在 `uploads/tad_honor_data.json`，是所有訪客共用的檔案：不得把依使用者權限而異的內容（編輯／刪除按鈕等）寫入快取，操作按鈕一律依目前使用者權限即時產生。新增、更新、刪除資料後必須清除此快取。
 - 編輯榮譽榜時保留原發布者 `honor_uid`，不得改成編輯者；僅管理員或具發布權限的原發布者可編輯／刪除既有資料。
 - 相關連結僅允許 `http://` 或 `https://`；輸出到樣板前跳脫使用者輸入，避免 XSS。

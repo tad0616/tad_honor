@@ -1,11 +1,11 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\AccessibilityFixer;
 use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
-use XoopsModules\Tadtools\Wcag;
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
 $xoopsOption['template_main'] = 'tad_honor_index.tpl';
@@ -118,7 +118,7 @@ function tad_honor_get_input()
     $honor_title = trim((string) ($_POST['honor_title'] ?? ''));
     $honor_date = trim((string) ($_POST['honor_date'] ?? ''));
     $honor_unit = trim((string) ($_POST['honor_unit'] ?? ''));
-    $honor_content = Wcag::amend((string) ($_POST['honor_content'] ?? ''));
+    $honor_content = AccessibilityFixer::of((string) ($_POST['honor_content'] ?? ''));
     $honor_url = tad_honor_valid_url($_POST['honor_url'] ?? '');
 
     if ('' === $honor_title) {
