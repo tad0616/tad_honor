@@ -32,7 +32,20 @@ function tad_honor_marquee_options($options)
         $border = '1px solid #08084d';
     }
 
-    return [$limit, $font_size, $bg, $border];
+    $direction = isset($options[4]) ? trim((string) $options[4]) : 'up';
+    if (!in_array($direction, ['up', 'down', 'left', 'right'], true)) {
+        $direction = 'up';
+    }
+
+    $speed = isset($options[5]) && is_numeric($options[5]) ? (int) $options[5] : 15;
+    $speed = max(5, min(200, $speed));
+
+    $button_position = isset($options[6]) ? trim((string) $options[6]) : 'top';
+    if (!in_array($button_position, ['top', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'none'], true)) {
+        $button_position = 'top';
+    }
+
+    return [$limit, $font_size, $bg, $border, $direction, $speed, $button_position];
 }
 
 //區塊主函式 (tad_honor_marquee)
@@ -44,12 +57,15 @@ function tad_honor_marquee($options)
 {
     global $xoopsDB, $xoTheme;
 
-    list($limit, $font_size, $bg, $border) = tad_honor_marquee_options($options);
+    list($limit, $font_size, $bg, $border, $direction, $speed, $button_position) = tad_honor_marquee_options($options);
     $block['options0'] = $limit;
     $block['options1'] = $font_size;
     $block['height'] = round($font_size * 1.5, 2);
     $block['options2'] = $bg;
     $block['options3'] = $border;
+    $block['direction'] = $direction;
+    $block['speed'] = $speed;
+    $block['button_position'] = $button_position;
 
     //只取區塊需要顯示的欄位，不讀詳細內容
     $sql = 'SELECT `honor_sn`, `honor_title` FROM `' . $xoopsDB->prefix('tad_honor') . '` ORDER BY `honor_date` DESC, `honor_sn` DESC LIMIT ?';
@@ -92,7 +108,7 @@ function tad_honor_marquee_edit($options)
     $MColorPicker = new MColorPicker('.color-picker');
     $MColorPicker->render('bootstrap');
 
-    list($limit, $font_size, $bg, $border) = tad_honor_marquee_options($options);
+    list($limit, $font_size, $bg, $border, $direction, $speed, $button_position) = tad_honor_marquee_options($options);
     $bg = htmlspecialchars($bg, ENT_QUOTES, 'UTF-8');
     $border = htmlspecialchars($border, ENT_QUOTES, 'UTF-8');
 
@@ -128,6 +144,38 @@ function tad_honor_marquee_edit($options)
             <label class='my-label' for='tad-honor-marquee-border'>" . _MB_TADHONOR_MARQUEE_OPT3 . "</label>
             <div class='my-content'>
                 <input type='text' class='my-input' id='tad-honor-marquee-border' name='options[3]' value='{$border}' size=100>
+            </div>
+        </li>
+        <li class='my-row'>
+            <label class='my-label' for='tad-honor-marquee-direction'>" . _MB_TADHONOR_MARQUEE_OPT4 . "</label>
+            <div class='my-content'>
+                <select class='my-input' id='tad-honor-marquee-direction' name='options[4]'>
+                    <option value='up'" . ('up' === $direction ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_DIR_UP . "</option>
+                    <option value='down'" . ('down' === $direction ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_DIR_DOWN . "</option>
+                    <option value='left'" . ('left' === $direction ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_DIR_LEFT . "</option>
+                    <option value='right'" . ('right' === $direction ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_DIR_RIGHT . "</option>
+                </select>
+            </div>
+        </li>
+        <li class='my-row'>
+            <label class='my-label' for='tad-honor-marquee-speed'>" . _MB_TADHONOR_MARQUEE_OPT5 . "</label>
+            <div class='my-content'>
+                <input type='number' min='5' max='200' step='5' class='my-input' id='tad-honor-marquee-speed' name='options[5]' value='{$speed}'>
+            </div>
+        </li>
+        <li class='my-row'>
+            <label class='my-label' for='tad-honor-marquee-button'>" . _MB_TADHONOR_MARQUEE_OPT6 . "</label>
+            <div class='my-content'>
+                <select class='my-input' id='tad-honor-marquee-button' name='options[6]'>
+                    <option value='top'" . ('top' === $button_position ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_BTN_TOP . "</option>
+                    <option value='left'" . ('left' === $button_position ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_BTN_LEFT . "</option>
+                    <option value='right'" . ('right' === $button_position ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_BTN_RIGHT . "</option>
+                    <option value='top-left'" . ('top-left' === $button_position ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_BTN_TOP_LEFT . "</option>
+                    <option value='top-right'" . ('top-right' === $button_position ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_BTN_TOP_RIGHT . "</option>
+                    <option value='bottom-left'" . ('bottom-left' === $button_position ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_BTN_BOTTOM_LEFT . "</option>
+                    <option value='bottom-right'" . ('bottom-right' === $button_position ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_BTN_BOTTOM_RIGHT . "</option>
+                    <option value='none'" . ('none' === $button_position ? ' selected' : '') . ">" . _MB_TADHONOR_MARQUEE_BTN_NONE . "</option>
+                </select>
             </div>
         </li>
     </ol>";

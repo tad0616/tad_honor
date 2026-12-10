@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = _MI_TADHONOR_NAME;
 // $modversion['version'] = '2.0';
-$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '3.1-Stable' : '3.1';
+$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '3.0.1-Stable' : '3.0.1';
 $modversion['description'] = _MI_TADHONOR_DESC;
 $modversion['author'] = _MI_TADHONOR_AUTHOR;
 $modversion['credits'] = _MI_TADHONOR_CREDITS;
@@ -16,14 +16,14 @@ $modversion['image'] = 'images/logo_' . ($xoopsConfig['language'] ?? 'tchinese_u
 $modversion['dirname'] = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date'] = '2026-12-10'; // release: 2026-12-10 v3.1
+$modversion['release_date'] = '2026-12-10';
 $modversion['module_website_url'] = 'https://tad0616.net';
 $modversion['module_website_name'] = _MI_TADHONOR_AUTHOR_WEB;
 $modversion['module_status'] = 'release';
 $modversion['author_website_url'] = 'https://tad0616.net';
 $modversion['author_website_name'] = _MI_TADHONOR_AUTHOR_WEB;
-$modversion['min_php'] = 8.3;
-$modversion['min_xoops'] = '2.5.11';
+$modversion['min_php'] = 7.4;
+$modversion['min_xoops'] = '2.5.10';
 
 //---paypal資訊---//
 $modversion['paypal'] = [
@@ -82,7 +82,7 @@ $modversion['blocks'] = [
         'show_func' => 'tad_honor_marquee',
         'template' => 'tad_honor_marquee.tpl',
         'edit_func' => 'tad_honor_marquee_edit',
-        'options' => '6|1.5|#f2f2ff|1px solid #08084d',
+        'options' => '6|1.5|#f2f2ff|1px solid #08084d|up|15|top',
     ],
 ];
 

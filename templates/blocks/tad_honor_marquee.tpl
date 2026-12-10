@@ -7,8 +7,10 @@
           return;
         }
         new TadMarquee('tad_honor_marquee2', {
-          direction: 'up',
-          speed: 30,
+          direction: '<{$block.direction|default:'up'}>',
+          speed: <{$block.speed|default:15}>,
+          showPauseButton: <{if $block.button_position|default:'top' == 'none'}>false<{else}>true<{/if}>,
+          pauseButtonPosition: '<{$block.button_position|default:'top'}>',
           items: <{$block.items_json}>
         });
       }
