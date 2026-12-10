@@ -62,10 +62,23 @@ function tad_honor_marquee($options)
     }
     $block['content'] = $content;
 
-    $xoTheme->addScript('browse.php?Frameworks/jquery/jquery.js');
+    //改用 tadtools 的 TadMarquee（純 JavaScript、無 jQuery 依賴）
+    $icons = ['trophy', 'cup', 'medal', 'certificate', 'competition', 'medal2'];
+    $items = [];
+    foreach ($content as $i => $data) {
+        $items[] = [
+            'type' => 'image',
+            'content' => XOOPS_URL . '/modules/tad_honor/images/' . $icons[$i % count($icons)] . '.svg',
+            'alt' => '',
+            'text' => $data['honor_title'],
+            'link' => XOOPS_URL . '/modules/tad_honor/index.php?honor_sn=' . $data['honor_sn'],
+        ];
+    }
+    $block['items_json'] = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+
     $xoTheme->addStylesheet('modules/tad_honor/css/module.css');
-    $xoTheme->addStylesheet('modules/tad_honor/class/jquery.marquee/css/jquery.marquee.min.css');
-    $xoTheme->addScript('modules/tad_honor/class/jquery.marquee/lib/jquery.marquee.min.js');
+    $xoTheme->addStylesheet('modules/tadtools/tad_marquee/tad_marquee.css');
+    $xoTheme->addScript('modules/tadtools/tad_marquee/tad_marquee.js');
     return $block;
 }
 
