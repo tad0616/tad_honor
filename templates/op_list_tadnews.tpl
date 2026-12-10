@@ -1,60 +1,32 @@
-<form action="import_tadnews.php" method="post">
-    <table class="table table-striped table-hover">
+<form action="import_tadnews.php" method="post" class="tad-honor-import">
+    <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
         <thead>
         <tr>
-            <th>
-                news_title
-            </th>
-            <th>
-                news_content
-            </th>
-            <th>
-                uid
-            </th>
-            <th>
-                start_day
-            </th>
-            <th>
-                counter
-            </th>
+            <th><{$smarty.const._MA_TADHONOR_HONOR_TITLE}></th>
+            <th><{$smarty.const._MA_TADHONOR_HONOR_CONTENT}></th>
+            <th><{$smarty.const._MA_TADHONOR_HONOR_UID}></th>
+            <th><{$smarty.const._MA_TADHONOR_HONOR_DATE}></th>
+            <th><{$smarty.const._MA_TADHONOR_HONOR_COUNTER}></th>
             <th><{$smarty.const._TAD_FUNCTION}></th>
         </tr>
         </thead>
-
         <tbody>
         <{foreach from=$all_content item=data}>
             <tr>
-            <td>
-                <!--榮譽標題-->
-                <{$data.news_title}>
-            </td>
-
-            <td>
-                <!--榮譽內容-->
-                <{$data.news_content}>
-            </td>
-
-            <td>
-                <!--發布單位-->
-                <{$data.uid}>
-            </td>
-
-            <td>
-                <!--公告日期-->
-                <{$data.start_day}>
-            </td>
-
-            <td>
-                <!--點閱次數-->
-                <{$data.counter}>
-            </td>
+                <td><{$data.news_title|escape}></td>
+                <td class="tad-honor-import-content"><{$data.news_content|strip_tags|truncate:120|escape}></td>
+                <td><{$data.uid|escape}></td>
+                <td class="text-nowrap"><{$data.start_day|escape}></td>
+                <td><{$data.counter|escape}></td>
                 <td>
-                <input type="checkbox" name="nsn[]" value="<{$data.nsn}>" checked>
+                    <input type="checkbox" name="nsn[]" value="<{$data.nsn}>" checked aria-label="<{$data.news_title|escape}>">
                 </td>
             </tr>
         <{/foreach}>
         </tbody>
     </table>
+    </div>
     <div class="text-center">
         <input type="hidden" name="op" value="import_now">
         <input type="hidden" name="ncsn" value="<{$ncsn|default:''}>">

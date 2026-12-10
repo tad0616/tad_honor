@@ -1,6 +1,7 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tadtools\Wcag;
 /*-----------引入檔案區--------------*/
 $xoopsOption['template_main'] = 'tad_honor_admin.tpl';
 require_once __DIR__ . '/header.php';
@@ -38,24 +39,20 @@ require_once __DIR__ . '/footer.php';
 //列出所有 list_tadnews 資料
 function list_tadnews_cate()
 {
-    global $xoopsDB, $xoopsModule, $xoopsTpl;
-
-    //取得某模組編號
+    global $xoopsDB, $xoopsTpl;
 
     $moduleHandler = xoops_getHandler('module');
     $ThexoopsModule = $moduleHandler->getByDirname('tadnews');
 
-    if ($ThexoopsModule) {
-        $mod_id = $ThexoopsModule->getVar('mid');
-        $xoopsTpl->assign('show_error', '0');
-    } else {
+    if (!$ThexoopsModule) {
         $xoopsTpl->assign('show_error', '1');
         $xoopsTpl->assign('msg', _MA_TADHONOR_NO_TADNEWS);
 
         return;
     }
+    $xoopsTpl->assign('show_error', '0');
 
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_news_cate') . '`';
+    $sql = 'SELECT `ncsn`, `nc_title` FROM `' . $xoopsDB->prefix('tad_news_cate') . '` ORDER BY `ncsn`';
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all_cate = [];
@@ -74,8 +71,8 @@ function list_tadnews($ncsn)
 {
     global $xoopsDB, $xoopsTpl;
 
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_news') . '` WHERE `ncsn`=? AND `enable`=1';
-    $result = Utility::query($sql, 'i', [$ncsn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql = 'SELECT `nsn`, `news_title`, `news_content`, `uid`, `start_day`, `counter` FROM `' . $xoopsDB->prefix('tad_news') . '` WHERE `ncsn` = ? AND `enable` = 1 ORDER BY `start_day` DESC';
+    $result = Utility::query($sql, 'i', [(int) $ncsn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all_content = [];
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
@@ -83,7 +80,7 @@ function list_tadnews($ncsn)
     }
 
     $xoopsTpl->assign('all_content', $all_content);
-    $xoopsTpl->assign('ncsn', $ncsn);
+    $xoopsTpl->assign('ncsn', (int) $ncsn);
 }
 
 //匯入
@@ -95,25 +92,39 @@ function import_now($nsn_arr, $ncsn)
 {
     global $xoopsDB, $xoopsModuleConfig, $json_file;
 
-    $honor_unit_arr = explode(';', $xoopsModuleConfig['honor_unit']);
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array) $nsn_arr))));
+    if (empty($ids)) {
+        return;
+    }
 
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_news') . '` WHERE `ncsn`=? AND `enable`=1';
-    $result = Utility::query($sql, 'i', [$ncsn]) or Utility::web_error($sql, __FILE__, __LINE__);
-
-    while (false !== ($all = $xoopsDB->fetchArray($result))) {
-        if (in_array($all['nsn'], $nsn_arr)) {
-            $honor_title = $all['news_title'];
-            $honor_content = empty($all['news_title']) ? $honor_title : $all['news_content'];
-            $honor_unit = $honor_unit_arr[0];
-            $honor_date = $all['start_day'];
-            $honor_counter = (int) $all['counter'];
-            $honor_uid = (int) $all['uid'];
-            $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_honor') . '`
-            (`honor_title`, `honor_date`, `honor_unit`, `honor_counter`, `honor_content`, `honor_url`, `honor_uid`)
-            VALUES (?, ?, ?, ?, ?, ?, ?)';
-            Utility::query($sql, 'sssissi', [$honor_title, $honor_date, $honor_unit, $honor_counter, $honor_content, '', $honor_uid]) or Utility::web_error($sql, __FILE__, __LINE__);
-
+    $honor_unit = '';
+    foreach (explode(';', (string) ($xoopsModuleConfig['honor_unit'] ?? '')) as $unit) {
+        $unit = trim($unit);
+        if ('' !== $unit) {
+            $honor_unit = $unit;
+            break;
         }
     }
-    unlink($json_file);
+
+    //只查勾選的資料，不再把整個分類讀出來逐筆比對
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $sql = 'SELECT `nsn`, `news_title`, `news_content`, `uid`, `start_day`, `counter` FROM `' . $xoopsDB->prefix('tad_news') . "` WHERE `ncsn` = ? AND `enable` = 1 AND `nsn` IN ({$placeholders})";
+    $result = Utility::query($sql, 'i' . str_repeat('i', count($ids)), array_merge([(int) $ncsn], $ids)) or Utility::web_error($sql, __FILE__, __LINE__);
+
+    while (false !== ($all = $xoopsDB->fetchArray($result))) {
+        $honor_title = mb_substr((string) $all['news_title'], 0, 255);
+        $honor_content = empty($all['news_content']) ? $honor_title : (string) $all['news_content'];
+        $honor_content = Wcag::amend($honor_content);
+        $honor_date = substr((string) $all['start_day'], 0, 10);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $honor_date)) {
+            $honor_date = date('Y-m-d');
+        }
+        $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_honor') . '`
+        (`honor_title`, `honor_date`, `honor_unit`, `honor_counter`, `honor_content`, `honor_url`, `honor_uid`)
+        VALUES (?, ?, ?, ?, ?, ?, ?)';
+        Utility::query($sql, 'sssissi', [$honor_title, $honor_date, $honor_unit, (int) $all['counter'], $honor_content, '', (int) $all['uid']]) or Utility::web_error($sql, __FILE__, __LINE__);
+    }
+    if (is_file($json_file)) {
+        unlink($json_file);
+    }
 }

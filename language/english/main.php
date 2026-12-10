@@ -16,3 +16,7 @@ define('_MD_TADHONOR_SMNAME1', 'Honor Roll');
 define('_MD_TADHONOR_LIST', 'Honor Roll');
 
 define('_MD_TADHONOR_HONOR_VIEWS_INFO', 'Presented by %s, %s on %s. Total views: %s ');
+define('_MD_TADHONOR_NOT_FOUND', 'Honor roll entry not found');
+define('_MD_TADHONOR_TITLE_REQUIRED', 'Please enter a title');
+define('_MD_TADHONOR_INVALID_DATE', 'Invalid release date');
+define('_MD_TADHONOR_INVALID_URL', 'Related links must start with http:// or https://');

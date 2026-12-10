@@ -1,18 +1,358 @@
-canvas#canvas {
-    display: block;
-    z-index: 1;
-    pointer-events: none;
-    min-height: 400px;
-    width: 100%;
+/* Tad Honor — 榮譽榜前台與區塊樣式 */
+.tad-honor {
+    --tad-honor-gold: #b7791f;
+    --tad-honor-gold-dark: #8a5a12;
+    --tad-honor-ink: #2f2a1e;
+    --tad-honor-muted: #6b6250;
+    --tad-honor-line: #eadfc6;
+    --tad-honor-card: #fffdf7;
+    position: relative;
+    color: var(--tad-honor-ink);
+}
+
+.tad-honor.confetti_part {
+    background:
+        radial-gradient(ellipse 60% 220px at 50% 0, rgba(255, 193, 7, .22), transparent 70%),
+        linear-gradient(180deg, #fff8e6 0, rgba(255, 248, 230, 0) 320px);
+    border-radius: 1rem;
+    padding: 1.5rem clamp(.75rem, 3vw, 2rem) 2rem;
+}
+
+.tad-honor canvas#canvas {
     position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+    pointer-events: none;
 }
 
 #confetti_content {
-    min-height: 400px;
     position: relative;
+    z-index: 1;
 }
 
-.confetti_part {
-    background: #ffffff url('../images/confetti.png') no-repeat;
-    background-size: contain;
+/* 列表標題 */
+.tad-honor-hero {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+    text-align: center;
+}
+
+.tad-honor-hero-icon {
+    width: 3rem;
+    height: 3rem;
+    filter: drop-shadow(0 4px 8px rgba(183, 121, 31, .35));
+}
+
+.tad-honor-hero h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: .35em;
+    text-indent: .35em;
+    color: var(--tad-honor-gold-dark);
+}
+
+/* 卡片容器 */
+.tad-honor-card {
+    background: var(--tad-honor-card);
+    border: 1px solid var(--tad-honor-line);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(138, 90, 18, .10), 0 2px 6px rgba(138, 90, 18, .06);
+    padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.tad-honor-list .tad-honor-card {
+    padding-top: .75rem;
+}
+
+/* 榮譽榜表格 */
+.tad-honor-table {
+    margin-bottom: 0;
+}
+
+.tad-honor-table thead th {
+    background: linear-gradient(180deg, #fdf3d7, #fbeecb);
+    color: var(--tad-honor-gold-dark);
+    border-bottom: 2px solid var(--tad-honor-gold);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tad-honor-table tbody td {
+    vertical-align: middle;
+    border-color: #f3ead3;
+    padding-top: .8rem;
+    padding-bottom: .8rem;
+}
+
+.tad-honor-table tbody tr {
+    transition: background-color .15s ease;
+}
+
+.tad-honor-table tbody tr:hover {
+    background-color: #fff6dd;
+}
+
+.tad-honor-table td:first-child {
+    color: var(--tad-honor-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tad-honor-table a {
+    color: var(--tad-honor-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tad-honor-table a:hover,
+.tad-honor-table a:focus-visible {
+    color: var(--tad-honor-gold-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tad-honor-actions {
+    display: inline-flex;
+    gap: .35rem;
+    flex-wrap: wrap;
+}
+
+.tad-honor-toolbar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.tad-honor-add {
+    border-radius: 999px;
+    padding-inline: 1.25rem;
+    box-shadow: 0 6px 16px rgba(13, 110, 253, .25);
+}
+
+/* 單筆內容 */
+.tad-honor-detail-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px dashed var(--tad-honor-line);
+}
+
+.tad-honor-detail-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 4px 8px rgba(183, 121, 31, .35));
+}
+
+.tad-honor-detail-header h2 {
+    margin: 0 0 .35rem;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--tad-honor-gold-dark);
+    overflow-wrap: anywhere;
+}
+
+.tad-honor-meta {
+    margin: 0;
+    color: var(--tad-honor-muted);
+    font-size: .92rem;
+}
+
+.tad-honor-content {
+    padding: 1.25rem .25rem;
+    font-size: 1.05rem;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.tad-honor-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: .5rem;
+}
+
+.tad-honor-url {
+    overflow-wrap: anywhere;
+    border-radius: .75rem;
+}
+
+.tad-honor-files {
+    margin: 1rem 0;
+}
+
+.tad-honor-detail-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 1rem;
+    border-top: 1px solid var(--tad-honor-line);
+}
+
+/* 表單 */
+.tad-honor-form .tad-honor-card {
+    margin-top: .5rem;
+}
+
+.tad-honor-form .form-control:focus,
+.tad-honor-form .form-select:focus {
+    border-color: var(--tad-honor-gold);
+    box-shadow: 0 0 0 .2rem rgba(183, 121, 31, .18);
+}
+
+.tad-honor-form-actions {
+    padding-top: .5rem;
+}
+
+.tad-honor-form-actions .btn {
+    border-radius: 999px;
+    padding-inline: 2rem;
+}
+
+/* 區塊：最新榮譽榜 */
+.tad-honor-block-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tad-honor-block-list li {
+    border-bottom: 1px dashed #eadfc6;
+}
+
+.tad-honor-block-list li:last-child {
+    border-bottom: 0;
+}
+
+.tad-honor-block-list a {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .55rem .35rem;
+    border-radius: .5rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color .15s ease, transform .15s ease;
+}
+
+.tad-honor-block-list a:hover,
+.tad-honor-block-list a:focus-visible {
+    background-color: #fff6dd;
+    transform: translateX(2px);
+}
+
+.tad-honor-block-icon {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+}
+
+.tad-honor-block-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.4;
+}
+
+.tad-honor-block-date {
+    color: #8a7a55;
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tad-honor-block-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.tad-honor-more .badge {
+    border-radius: 999px;
+    padding: .35em .9em;
+}
+
+/* 區塊：跑馬燈 */
+.tad-honor-marquee {
+    width: 100%;
+    margin: 0;
+    padding: 0 .5rem;
+    list-style: none;
+    overflow: hidden;
+    border-radius: .75rem;
+}
+
+.tad-honor-marquee li {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .2rem .35rem;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tad-honor-marquee-icon {
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+}
+
+.tad-honor-marquee a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tad-honor-marquee a:hover,
+.tad-honor-marquee a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 575.98px) {
+    .tad-honor.confetti_part {
+        padding-inline: .5rem;
+        border-radius: .75rem;
+    }
+
+    .tad-honor-detail-header {
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .tad-honor-detail-footer {
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tad-honor *,
+    .tad-honor-block-list a {
+        transition: none;
+    }
+
+    .tad-honor-marquee {
+        height: auto !important;
+        overflow: visible;
+    }
+
+    .tad-honor-marquee li {
+        white-space: normal;
+    }
 }

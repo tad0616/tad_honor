@@ -22,13 +22,13 @@ switch ($op) {
     //新增資料
     case 'insert_tad_honor':
         $honor_sn = insert_tad_honor();
-        header("location: {$_SERVER['PHP_SELF']}?honor_sn=$honor_sn");
+        header("location: index.php?honor_sn={$honor_sn}");
         exit;
 
     //更新資料
     case 'update_tad_honor':
         update_tad_honor($honor_sn);
-        header("location: {$_SERVER['PHP_SELF']}?honor_sn=$honor_sn");
+        header("location: index.php?honor_sn={$honor_sn}");
         exit;
 
     case 'tad_honor_form':
@@ -37,7 +37,7 @@ switch ($op) {
 
     case 'delete_tad_honor':
         delete_tad_honor($honor_sn);
-        header("location: {$_SERVER['PHP_SELF']}");
+        header('location: index.php');
         exit;
 
     //下載檔案
@@ -62,61 +62,147 @@ switch ($op) {
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tad_honor_adm', $tad_honor_adm);
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
-$xoopsTpl->assign('show_confetti', $xoopsModuleConfig['show_confetti']);
+$xoopsTpl->assign('show_confetti', $xoopsModuleConfig['show_confetti'] ?? 0);
 $xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';
 
 /*-----------功能函數區--------------*/
 
+//目前使用者是否有發布權限（管理員亦包含在內）
+function tad_honor_can_post()
+{
+    global $tad_honor_adm;
+
+    return !empty($tad_honor_adm) || Utility::power_chk('tad_honor_post', 1);
+}
+
+//目前使用者是否可編輯／刪除某筆資料（管理員，或具發布權限的原發布者）
+function tad_honor_can_manage($honor_uid)
+{
+    global $xoopsUser, $tad_honor_adm;
+
+    if (!empty($tad_honor_adm)) {
+        return true;
+    }
+    $uid = $xoopsUser ? (int) $xoopsUser->uid() : 0;
+
+    return $uid > 0 && $uid === (int) $honor_uid && Utility::power_chk('tad_honor_post', 1);
+}
+
+//安全地清除列表 JSON 快取（檔案不存在時不產生警告）
+function tad_honor_clear_json_cache()
+{
+    global $json_file;
+
+    if (!empty($json_file) && is_file($json_file)) {
+        unlink($json_file);
+    }
+}
+
+//僅允許 http/https 連結，避免 javascript: 等危險協定被寫入 href
+function tad_honor_valid_url($url)
+{
+    $url = trim((string) $url);
+    if ('' === $url) {
+        return '';
+    }
+    if (!preg_match('#^https?://[^\s<>\'"]+$#i', $url)) {
+        return null;
+    }
+
+    return $url;
+}
+
+//讀取並驗證表單輸入，避免未定義索引、超長欄位與不合法日期／連結
+function tad_honor_get_input()
+{
+    $honor_title = trim((string) ($_POST['honor_title'] ?? ''));
+    $honor_date = trim((string) ($_POST['honor_date'] ?? ''));
+    $honor_unit = trim((string) ($_POST['honor_unit'] ?? ''));
+    $honor_content = Wcag::amend((string) ($_POST['honor_content'] ?? ''));
+    $honor_url = tad_honor_valid_url($_POST['honor_url'] ?? '');
+
+    if ('' === $honor_title) {
+        redirect_header('index.php?op=tad_honor_form', 3, _MD_TADHONOR_TITLE_REQUIRED);
+    }
+    $date = DateTime::createFromFormat('Y-m-d', $honor_date);
+    if (false === $date || $date->format('Y-m-d') !== $honor_date) {
+        redirect_header('index.php?op=tad_honor_form', 3, _MD_TADHONOR_INVALID_DATE);
+    }
+    if (null === $honor_url) {
+        redirect_header('index.php?op=tad_honor_form', 3, _MD_TADHONOR_INVALID_URL);
+    }
+
+    return [
+        'honor_title' => mb_substr($honor_title, 0, 255),
+        'honor_date' => $honor_date,
+        'honor_unit' => mb_substr($honor_unit, 0, 255),
+        'honor_content' => $honor_content,
+        'honor_url' => mb_substr($honor_url, 0, 255),
+    ];
+}
+
+//XOOPS表單安全檢查
+function tad_honor_check_token()
+{
+    if (($_SERVER['SERVER_ADDR'] ?? '') !== '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
+        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
+        redirect_header('index.php', 3, $error);
+    }
+}
+
 //以流水號秀出某筆tad_honor資料內容
 /**
- * @param string $honor_sn
+ * @param int $honor_sn
  */
-function show_one_tad_honor($honor_sn = '')
+function show_one_tad_honor($honor_sn = 0)
 {
-    global $xoopsDB, $xoopsTpl, $xoopsUser, $tad_honor_adm;
+    global $xoopsTpl, $xoopsUser, $tad_honor_adm;
 
+    $honor_sn = (int) $honor_sn;
     if (empty($honor_sn)) {
         return;
     }
-    $honor_sn = (int) $honor_sn;
 
-    $myts = \MyTextSanitizer::getInstance();
-
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_honor') . '` WHERE `honor_sn` = ?';
-    $result = Utility::query($sql, 'i', [$honor_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
-
-    $all = $xoopsDB->fetchArray($result);
-
-    //以下會產生這些變數： $honor_sn , $honor_title , $honor_date , $honor_unit , $honor_counter , $honor_content , $honor_url , $honor_uid
-    foreach ($all as $k => $v) {
-        $$k = $v;
+    $all = get_tad_honor($honor_sn);
+    if (empty($all)) {
+        redirect_header('index.php', 3, _MD_TADHONOR_NOT_FOUND);
     }
 
-    //計數器欄位值 +1
+    $myts = \MyTextSanitizer::getInstance();
+    $honor_title = $myts->htmlSpecialChars($all['honor_title']);
+    $honor_date = $myts->htmlSpecialChars($all['honor_date']);
+    $honor_unit = $myts->htmlSpecialChars($all['honor_unit']);
+    $honor_content = $myts->displayTarea($all['honor_content'], 1, 1, 0, 1, 0);
+    $honor_url = $myts->htmlSpecialChars(tad_honor_valid_url($all['honor_url']) ?? '');
+    $honor_uid = (int) $all['honor_uid'];
+
+    //計數器欄位值 +1，並顯示加一後的值
     add_tad_honor_counter($honor_sn);
+    $honor_counter = (int) $all['honor_counter'] + 1;
 
     //將 uid 編號轉換成使用者姓名（或帳號）
     $uid_name = \XoopsUser::getUnameFromId($honor_uid, 1);
     if (empty($uid_name)) {
         $uid_name = \XoopsUser::getUnameFromId($honor_uid, 0);
     }
+    $uid_name = $myts->htmlSpecialChars((string) $uid_name);
 
     $TadUpFiles = new TadUpFiles('tad_honor');
     $TadUpFiles->set_col('honor_sn', $honor_sn);
     $show_honor_sn_files = $TadUpFiles->show_files('up_honor_sn', true, 'thumb', true);
 
+    $can_post = tad_honor_can_post();
+    $can_manage = tad_honor_can_manage($honor_uid);
+    if ($can_manage) {
+        $SweetAlert = new SweetAlert();
+        $SweetAlert->render('delete_tad_honor_func', 'index.php?op=delete_tad_honor&honor_sn=', 'honor_sn');
+    }
+
     $xoopsTpl->assign('show_honor_sn_files', $show_honor_sn_files);
-
-    //過濾讀出的變數值
-    $honor_title = $myts->htmlSpecialChars($honor_title);
-    $honor_date = $myts->htmlSpecialChars($honor_date);
-    $honor_content = $myts->displayTarea($honor_content, 1, 1, 0, 1, 0);
-    $honor_url = $myts->htmlSpecialChars($honor_url);
-
     $xoopsTpl->assign('honor_sn', $honor_sn);
     $xoopsTpl->assign('honor_title', $honor_title);
-    $xoopsTpl->assign('honor_title_link', "<a href='{$_SERVER['PHP_SELF']}?honor_sn={$honor_sn}'>{$honor_title}</a>");
+    $xoopsTpl->assign('honor_title_link', "<a href='index.php?honor_sn={$honor_sn}'>{$honor_title}</a>");
     $xoopsTpl->assign('honor_date', $honor_date);
     $xoopsTpl->assign('honor_unit', $honor_unit);
     $xoopsTpl->assign('honor_counter', $honor_counter);
@@ -125,42 +211,43 @@ function show_one_tad_honor($honor_sn = '')
     $xoopsTpl->assign('honor_uid', $honor_uid);
     $xoopsTpl->assign('uid_name', $uid_name);
     $xoopsTpl->assign('lang_views_info', sprintf(_MD_TADHONOR_HONOR_VIEWS_INFO, $honor_unit, $uid_name, $honor_date, $honor_counter));
-
-    if ($tad_honor_adm or Utility::power_chk('tad_honor_post', 1)) {
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_tad_honor_func', "{$_SERVER['PHP_SELF']}?op=delete_tad_honor&honor_sn=", 'honor_sn');
-    }
     $xoopsTpl->assign('now_op', 'show_one_tad_honor');
-    $xoopsTpl->assign('uid', $xoopsUser ? $xoopsUser->uid() : 0);
-    $xoopsTpl->assign('post_power', Utility::power_chk('tad_honor_post', 1));
+    $xoopsTpl->assign('uid', $xoopsUser ? (int) $xoopsUser->uid() : 0);
+    $xoopsTpl->assign('post_power', $can_post);
+    $xoopsTpl->assign('can_manage', $can_manage);
 }
 
 //新增tad_honor計數器
 /**
- * @param string $honor_sn
+ * @param int $honor_sn
  */
-function add_tad_honor_counter($honor_sn = '')
+function add_tad_honor_counter($honor_sn = 0)
 {
     global $xoopsDB;
+    $honor_sn = (int) $honor_sn;
     if (empty($honor_sn)) {
         return;
     }
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_honor') . '` SET `honor_counter` = `honor_counter` + 1 WHERE `honor_sn` = ?';
     Utility::query($sql, 'i', [$honor_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
-
 }
 
 //刪除tad_honor某筆資料資料
 /**
- * @param string $honor_sn
+ * @param int $honor_sn
  */
-function delete_tad_honor($honor_sn = '')
+function delete_tad_honor($honor_sn = 0)
 {
-    global $xoopsDB, $json_file, $tad_honor_adm;
+    global $xoopsDB;
+    $honor_sn = (int) $honor_sn;
     if (empty($honor_sn)) {
         return;
     }
-    if (!Utility::power_chk('tad_honor_post', 1) and !$tad_honor_adm) {
+    $all = get_tad_honor($honor_sn);
+    if (empty($all)) {
+        return;
+    }
+    if (!tad_honor_can_manage($all['honor_uid'])) {
         redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
     }
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_honor') . '` WHERE `honor_sn` = ?';
@@ -169,106 +256,131 @@ function delete_tad_honor($honor_sn = '')
     $TadUpFiles = new TadUpFiles('tad_honor');
     $TadUpFiles->set_col('honor_sn', $honor_sn);
     $TadUpFiles->del_files();
-    unlink($json_file);
+    tad_honor_clear_json_cache();
 }
 
 //列出所有tad_honor資料
 function list_tad_honor()
 {
-    global $xoopsTpl, $xoopsUser, $json_file, $tad_honor_adm;
-    if (!file_exists($json_file)) {
+    global $xoopsTpl, $xoopsUser, $json_file;
+    if (!is_file($json_file)) {
         mk_tad_honor_json();
     }
 
-    if ($tad_honor_adm or Utility::power_chk('tad_honor_post', 1)) {
+    $can_post = tad_honor_can_post();
+    if ($can_post) {
         $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_tad_honor_func', "{$_SERVER['PHP_SELF']}?op=delete_tad_honor&honor_sn=", 'honor_sn');
+        $SweetAlert->render('delete_tad_honor_func', 'index.php?op=delete_tad_honor&honor_sn=', 'honor_sn');
     }
 
-    $xoopsTpl->assign('post_power', Utility::power_chk('tad_honor_post', 1));
-    $xoopsTpl->assign('uid', $xoopsUser ? $xoopsUser->uid() : 0);
-    BootstrapTable::render();
+    $xoopsTpl->assign('post_power', $can_post);
+    $xoopsTpl->assign('uid', $xoopsUser ? (int) $xoopsUser->uid() : 0);
+    //快取更新後讓瀏覽器抓新版 JSON，避免看到舊列表
+    $xoopsTpl->assign('json_version', is_file($json_file) ? filemtime($json_file) : time());
+    //列表未用到編輯／凍結欄位／sticky header，不載入這些擴充以減少資源
+    BootstrapTable::render(false, false, false);
 }
 
+/**
+ * 產生列表用 JSON 快取。
+ *
+ * 快取是所有訪客共用的，因此只放公開欄位：
+ * 不放詳細內容（大幅縮小檔案）、不放依個人權限而異的操作按鈕
+ * （舊版會把產生快取當下使用者的編輯／刪除按鈕洩漏給所有人，
+ * 或反過來讓管理員看不到按鈕），按鈕改由樣板依目前使用者即時產生。
+ */
 function mk_tad_honor_json()
 {
-    global $xoopsDB, $xoopsUser, $json_file, $tad_honor_adm;
+    global $xoopsDB, $json_file;
 
-    $uid = $xoopsUser ? $xoopsUser->uid() : '';
     $myts = \MyTextSanitizer::getInstance();
 
-    $TadUpFiles = new TadUpFiles('tad_honor');
+    //一次查出哪些榮譽榜有附件，避免逐筆呼叫 show_files 造成 N+1 查詢
+    $has_files = [];
+    $sql = 'SELECT DISTINCT `col_sn` FROM `' . $xoopsDB->prefix('tad_honor_files_center') . '` WHERE `col_name` = ?';
+    $result = Utility::query($sql, 's', ['honor_sn']) or Utility::web_error($sql, __FILE__, __LINE__);
+    while (false !== ($row = $xoopsDB->fetchArray($result))) {
+        $has_files[(int) $row['col_sn']] = true;
+    }
 
-    $sql = 'SELECT * FROM ' . $xoopsDB->prefix('tad_honor') . ' ORDER BY honor_date DESC';
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $TadUpFiles = new TadUpFiles('tad_honor');
+    if (method_exists($TadUpFiles, 'set_fancybox')) {
+        $TadUpFiles->set_fancybox(false);
+    }
+    if (property_exists($TadUpFiles, 'showDownloadFileJs')) {
+        //下載 JS 由列表樣板統一提供一份，不重複寫入每一列的 JSON
+        $TadUpFiles->showDownloadFileJs = false;
+    }
+
+    $sql = 'SELECT `honor_sn`, `honor_title`, `honor_date`, `honor_unit`, `honor_uid` FROM `' . $xoopsDB->prefix('tad_honor') . '` ORDER BY `honor_date` DESC, `honor_sn` DESC';
+    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all_content = [];
     while (false !== ($honor = $xoopsDB->fetchArray($result))) {
-
-        $honor['honor_function'] = '';
-        $TadUpFiles->set_col('honor_sn', $honor['honor_sn']);
-        $list_file = $TadUpFiles->show_files('up_honor_sn', true, 'small', true, false, null, null, false);
-        //過濾讀出的變數值
-        $honor['honor_title'] = $myts->htmlSpecialChars($honor['honor_title']);
-        $honor['honor_date'] = $myts->htmlSpecialChars($honor['honor_date']);
-        $honor['honor_content'] = $myts->displayTarea($honor['honor_content'], 1, 1, 0, 1, 0);
-        $honor['honor_url'] = $myts->htmlSpecialChars($honor['honor_url']);
-        $honor['honor_title_link'] = "<a href='{$_SERVER['PHP_SELF']}?honor_sn={$honor['honor_sn']}'>{$honor['honor_title']}</a>{$list_file}";
-        if (($tad_honor_adm || Utility::power_chk('tad_honor_post', 1) || $uid == $honor['honor_uid'])) {
-            $honor['honor_function'] = '<a href="javascript:delete_tad_honor_func(' . $honor['honor_sn'] . ');" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="' . _TAD_DEL . '"><i class="fa fa-trash" aria-hidden="true"></i></a>
-            <a href="' . XOOPS_URL . '/modules/tad_honor/index.php?op=tad_honor_form&honor_sn=' . $honor['honor_sn'] . '" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="' . _TAD_EDIT . '"><i class="fa fa-pencil" aria-hidden="true"></i></a>';
+        $honor_sn = (int) $honor['honor_sn'];
+        $list_file = '';
+        if (isset($has_files[$honor_sn])) {
+            $TadUpFiles->set_col('honor_sn', $honor_sn);
+            $list_file = (string) $TadUpFiles->show_files('up_honor_sn', true, 'small', true, false, null, null, false);
         }
-
-        $all_content[] = $honor;
+        $honor_title = $myts->htmlSpecialChars($honor['honor_title']);
+        $all_content[] = [
+            'honor_sn' => $honor_sn,
+            'honor_title' => $honor_title,
+            'honor_date' => $myts->htmlSpecialChars($honor['honor_date']),
+            'honor_unit' => $myts->htmlSpecialChars($honor['honor_unit']),
+            'honor_uid' => (int) $honor['honor_uid'],
+            'honor_title_link' => "<a href='" . XOOPS_URL . "/modules/tad_honor/index.php?honor_sn={$honor_sn}'>{$honor_title}</a>{$list_file}",
+        ];
     }
-    file_put_contents($json_file, json_encode($all_content, 256));
+
+    $json = json_encode($all_content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (false !== $json) {
+        //先寫暫存檔再 rename，避免讀取端讀到寫一半的 JSON
+        $tmp_file = $json_file . '.' . getmypid() . '.tmp';
+        if (false !== file_put_contents($tmp_file, $json, LOCK_EX)) {
+            rename($tmp_file, $json_file);
+        }
+    }
 
     return $all_content;
 }
 
 //更新tad_honor某一筆資料
 /**
- * @param string $honor_sn
- * @return string
+ * @param int $honor_sn
+ * @return int
  */
-function update_tad_honor($honor_sn = '')
+function update_tad_honor($honor_sn = 0)
 {
-    global $xoopsDB, $xoopsUser, $json_file, $tad_honor_adm;
+    global $xoopsDB;
+    $honor_sn = (int) $honor_sn;
 
-    if (!Utility::power_chk('tad_honor_post', 1) and !$tad_honor_adm) {
+    $all = get_tad_honor($honor_sn);
+    if (empty($all)) {
+        redirect_header('index.php', 3, _MD_TADHONOR_NOT_FOUND);
+    }
+    if (!tad_honor_can_manage($all['honor_uid'])) {
         redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
     }
+    tad_honor_check_token();
+    $input = tad_honor_get_input();
 
-    //取得使用者編號
-    $uid = $xoopsUser ? $xoopsUser->uid() : '';
-
-    //XOOPS表單安全檢查
-    if ($_SERVER['SERVER_ADDR'] != '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
-        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
-        redirect_header($_SERVER['PHP_SELF'], 3, $error);
-    }
-
-    $honor_title = (string) $_POST['honor_title'];
-    $honor_date = (string) $_POST['honor_date'];
-    $honor_unit = (string) $_POST['honor_unit'];
-    $honor_content = (string) $_POST['honor_content'];
-    $honor_content = Wcag::amend($honor_content);
-    $honor_url = (string) $_POST['honor_url'];
-
+    //保留原發布者，不因管理員編輯而被改成編輯者
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_honor') . '` SET
     `honor_title` = ?,
     `honor_date` = ?,
     `honor_unit` = ?,
     `honor_content` = ?,
-    `honor_url` = ?,
-    `honor_uid` = ?
+    `honor_url` = ?
     WHERE `honor_sn` = ?';
-    Utility::query($sql, 'sssssii', [$honor_title, $honor_date, $honor_unit, $honor_content, $honor_url, $uid, $honor_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'sssssi', [$input['honor_title'], $input['honor_date'], $input['honor_unit'], $input['honor_content'], $input['honor_url'], $honor_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $TadUpFiles = new TadUpFiles('tad_honor');
     $TadUpFiles->set_col('honor_sn', $honor_sn);
     $TadUpFiles->upload_file('up_honor_sn', '', '', '', '', true, false);
-    unlink($json_file);
+    tad_honor_clear_json_cache();
+
     return $honor_sn;
 }
 
@@ -278,99 +390,78 @@ function update_tad_honor($honor_sn = '')
  */
 function insert_tad_honor()
 {
-    global $xoopsDB, $xoopsUser, $json_file, $tad_honor_adm;
+    global $xoopsDB, $xoopsUser;
 
-    if (!Utility::power_chk('tad_honor_post', 1) and !$tad_honor_adm) {
+    if (!tad_honor_can_post()) {
         redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
     }
-
-    //取得使用者編號
-    $uid = $xoopsUser ? $xoopsUser->uid() : '';
-
-    //XOOPS表單安全檢查
-    if ($_SERVER['SERVER_ADDR'] != '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
-        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
-        redirect_header($_SERVER['PHP_SELF'], 3, $error);
-    }
-
-    $honor_title = (string) $_POST['honor_title'];
-    $honor_date = (string) $_POST['honor_date'];
-    $honor_unit = (string) $_POST['honor_unit'];
-    $honor_content = (string) $_POST['honor_content'];
-    $honor_content = Wcag::amend($honor_content);
-    $honor_url = (string) $_POST['honor_url'];
+    tad_honor_check_token();
+    $input = tad_honor_get_input();
+    $uid = $xoopsUser ? (int) $xoopsUser->uid() : 0;
 
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_honor') . '` (`honor_title`, `honor_date`, `honor_unit`, `honor_counter`, `honor_content`, `honor_url`, `honor_uid`) VALUES (?, ?, ?, 0, ?, ?, ?)';
-    Utility::query($sql, 'sssssi', [$honor_title, $honor_date, $honor_unit, $honor_content, $honor_url, $uid]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'sssssi', [$input['honor_title'], $input['honor_date'], $input['honor_unit'], $input['honor_content'], $input['honor_url'], $uid]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     //取得最後新增資料的流水編號
-    $honor_sn = $xoopsDB->getInsertId();
+    $honor_sn = (int) $xoopsDB->getInsertId();
 
     $TadUpFiles = new TadUpFiles('tad_honor');
     $TadUpFiles->set_col('honor_sn', $honor_sn);
     $TadUpFiles->upload_file('up_honor_sn', '', '', '', '', true, false);
-    unlink($json_file);
+    tad_honor_clear_json_cache();
+
     return $honor_sn;
 }
 
 //tad_honor編輯表單
-function tad_honor_form($honor_sn = '')
+function tad_honor_form($honor_sn = 0)
 {
-    global $xoopsTpl, $xoopsModuleConfig, $xoopsUser, $tad_honor_adm;
+    global $xoopsTpl, $xoopsModuleConfig, $xoopsUser;
 
-    if (!Utility::power_chk('tad_honor_post', 1) and !$tad_honor_adm) {
+    $honor_sn = (int) $honor_sn;
+    $DBV = [];
+    if (!empty($honor_sn)) {
+        $DBV = get_tad_honor($honor_sn);
+        if (empty($DBV)) {
+            redirect_header('index.php', 3, _MD_TADHONOR_NOT_FOUND);
+        }
+        if (!tad_honor_can_manage($DBV['honor_uid'])) {
+            redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+        }
+    } elseif (!tad_honor_can_post()) {
         redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
     }
 
-    //抓取預設值
-    if (!empty($honor_sn)) {
-        $DBV = get_tad_honor($honor_sn);
-    } else {
-        $DBV = [];
-    }
+    $honor_title = $DBV['honor_title'] ?? '';
+    $honor_date = $DBV['honor_date'] ?? date('Y-m-d');
+    $honor_unit = $DBV['honor_unit'] ?? '';
+    $honor_content = $DBV['honor_content'] ?? '';
+    $honor_url = $DBV['honor_url'] ?? '';
+    $honor_uid = isset($DBV['honor_uid']) ? (int) $DBV['honor_uid'] : ($xoopsUser ? (int) $xoopsUser->uid() : 0);
 
-    //預設值設定
-
-    //設定 honor_sn 欄位的預設值
-    $honor_sn = !isset($DBV['honor_sn']) ? $honor_sn : $DBV['honor_sn'];
     $xoopsTpl->assign('honor_sn', $honor_sn);
-
-    //設定 honor_title 欄位的預設值
-    $honor_title = !isset($DBV['honor_title']) ? '' : $DBV['honor_title'];
     $xoopsTpl->assign('honor_title', $honor_title);
-
-    //設定 honor_date 欄位的預設值
-    $honor_date = !isset($DBV['honor_date']) ? date('Y-m-d') : $DBV['honor_date'];
     $xoopsTpl->assign('honor_date', $honor_date);
-
-    //設定 honor_unit 欄位的預設值
-    $honor_unit = !isset($DBV['honor_unit']) ? '' : $DBV['honor_unit'];
     $xoopsTpl->assign('honor_unit', $honor_unit);
-    $unit_arr = explode(';', $xoopsModuleConfig['honor_unit']);
-    foreach ($unit_arr as $i => $unit) {
-        $unit_array[$i]['name'] = $unit;
+    $xoopsTpl->assign('honor_counter', isset($DBV['honor_counter']) ? (int) $DBV['honor_counter'] : 0);
+    $xoopsTpl->assign('honor_content', $honor_content);
+    $xoopsTpl->assign('honor_url', $honor_url);
+    $xoopsTpl->assign('honor_uid', $honor_uid);
+
+    $unit_array = [];
+    foreach (explode(';', (string) ($xoopsModuleConfig['honor_unit'] ?? '')) as $unit) {
+        $unit = trim($unit);
+        if ('' !== $unit) {
+            $unit_array[] = ['name' => $unit];
+        }
+    }
+    //舊資料的單位若已不在設定清單中，仍保留為選項，避免編輯時被默默改掉
+    if ('' !== $honor_unit && !in_array($honor_unit, array_column($unit_array, 'name'), true)) {
+        $unit_array[] = ['name' => $honor_unit];
     }
     $xoopsTpl->assign('unit_array', $unit_array);
 
-    //設定 honor_counter 欄位的預設值
-    $honor_counter = !isset($DBV['honor_counter']) ? '' : $DBV['honor_counter'];
-    $xoopsTpl->assign('honor_counter', $honor_counter);
-
-    //設定 honor_content 欄位的預設值
-    $honor_content = !isset($DBV['honor_content']) ? '' : $DBV['honor_content'];
-    $xoopsTpl->assign('honor_content', $honor_content);
-
-    //設定 honor_url 欄位的預設值
-    $honor_url = !isset($DBV['honor_url']) ? '' : $DBV['honor_url'];
-    $xoopsTpl->assign('honor_url', $honor_url);
-
-    //設定 honor_uid 欄位的預設值
-    $user_uid = $xoopsUser ? $xoopsUser->uid() : '';
-    $honor_uid = !isset($DBV['honor_uid']) ? $user_uid : $DBV['honor_uid'];
-    $xoopsTpl->assign('honor_uid', $honor_uid);
-
     $op = empty($honor_sn) ? 'insert_tad_honor' : 'update_tad_honor';
-    //$op="replace_tad_honor";
 
     $FormValidator = new FormValidator('#myForm', true);
     $FormValidator->render();
@@ -397,19 +488,20 @@ function tad_honor_form($honor_sn = '')
 
 //以流水號取得某筆tad_honor資料
 /**
- * @param string $honor_sn
- * @return array|false|void
+ * @param int $honor_sn
+ * @return array
  */
-function get_tad_honor($honor_sn = '')
+function get_tad_honor($honor_sn = 0)
 {
     global $xoopsDB;
+    $honor_sn = (int) $honor_sn;
     if (empty($honor_sn)) {
-        return;
+        return [];
     }
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_honor') . '` WHERE `honor_sn` = ?';
     $result = Utility::query($sql, 'i', [$honor_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $data = $xoopsDB->fetchArray($result);
 
-    return $data;
+    return is_array($data) ? $data : [];
 }

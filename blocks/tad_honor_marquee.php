@@ -6,6 +6,35 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
     require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
 
+//正規化跑馬燈選項，避免未設定時出現未定義索引，並擋下 CSS 注入
+function tad_honor_marquee_options($options)
+{
+    $options = is_array($options) ? $options : [];
+    $limit = isset($options[0]) && '' !== $options[0] ? (int) $options[0] : 6;
+    $limit = max(1, min(100, $limit));
+
+    $font_size = isset($options[1]) && is_numeric($options[1]) ? (float) $options[1] : 1.5;
+    if ($font_size >= 12) {
+        //舊版以 px 為單位的設定換算成 rem
+        $font_size = round($font_size / 16, 2);
+    } elseif ($font_size > 3) {
+        $font_size = 1.5;
+    }
+    $font_size = max(0.75, min(3.0, $font_size));
+
+    $bg = isset($options[2]) ? trim((string) $options[2]) : '';
+    if (!preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $bg)) {
+        $bg = '#f2f2ff';
+    }
+
+    $border = isset($options[3]) ? trim((string) $options[3]) : '';
+    if (!preg_match('/^\d+(?:\.\d+)?(?:px|rem|em)\s+(?:solid|dashed|dotted|double)\s+(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|[a-zA-Z]+)$/', $border)) {
+        $border = '1px solid #08084d';
+    }
+
+    return [$limit, $font_size, $bg, $border];
+}
+
 //區塊主函式 (tad_honor_marquee)
 /**
  * @param $options
@@ -15,46 +44,28 @@ function tad_honor_marquee($options)
 {
     global $xoopsDB, $xoTheme;
 
-    //{$options[0]} : 取出幾筆榮譽榜資料？
-    $block['options0'] = $options[0] = empty($options[0]) ? 10 : $options[0];
-    //{$options[1]} : 文字大小
+    list($limit, $font_size, $bg, $border) = tad_honor_marquee_options($options);
+    $block['options0'] = $limit;
+    $block['options1'] = $font_size;
+    $block['height'] = round($font_size * 1.5, 2);
+    $block['options2'] = $bg;
+    $block['options3'] = $border;
 
-    if ($options[1] >= 12) {
-        $block['options1'] = round($options[1] / 16, 2);
-    } elseif ($options[1] > 3) {
-        $block['options1'] = 1.5;
-    } else {
-        $block['options1'] = $options[1];
-    }
-
-    $block['height'] = round($block['options1'] * 1.5, 2);
-    //{$options[2]} : 背景顏色
-    if (is_numeric($options[2])) {
-        $options[2] = '#f2f2ff';
-    }
-    $block['options2'] = $options[2];
-    //{$options[3]} : 跑馬燈外框樣式設定
-    if (false !== mb_strpos($options[3], ';')) {
-        $options[3] = '1px solid #08084d';
-    }
-    $block['options3'] = $options[3];
-
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_honor') . '` ORDER BY `honor_date` DESC LIMIT 0, ?';
-    $result = Utility::query($sql, 'i', [$options[0]]) or Utility::web_error($sql, __FILE__, __LINE__);
+    //只取區塊需要顯示的欄位，不讀詳細內容
+    $sql = 'SELECT `honor_sn`, `honor_title` FROM `' . $xoopsDB->prefix('tad_honor') . '` ORDER BY `honor_date` DESC, `honor_sn` DESC LIMIT ?';
+    $result = Utility::query($sql, 'i', [$limit]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $content = [];
-
-    $i = 0;
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
-        $content[$i] = $all;
-        $i++;
+        $all['honor_sn'] = (int) $all['honor_sn'];
+        $content[] = $all;
     }
     $block['content'] = $content;
 
     $xoTheme->addScript('browse.php?Frameworks/jquery/jquery.js');
-    $xoTheme->addStylesheet('modules/tad_honor/class/jquery.marquee/css/jquery.marquee.css');
-    $xoTheme->addScript('modules/tad_honor/class/jquery.marquee/lib/jquery.marquee.js');
-    // Utility::dd($block);
+    $xoTheme->addStylesheet('modules/tad_honor/css/module.css');
+    $xoTheme->addStylesheet('modules/tad_honor/class/jquery.marquee/css/jquery.marquee.min.css');
+    $xoTheme->addScript('modules/tad_honor/class/jquery.marquee/lib/jquery.marquee.min.js');
     return $block;
 }
 
@@ -65,23 +76,12 @@ function tad_honor_marquee($options)
  */
 function tad_honor_marquee_edit($options)
 {
-
     $MColorPicker = new MColorPicker('.color-picker');
     $MColorPicker->render('bootstrap');
 
-    if ($options[1] >= 12) {
-        $options[1] = round($options[1] / 16, 2);
-    } elseif ($options[1] > 3) {
-        $options[1] = 1.5;
-    }
-
-    if (is_numeric($options[2])) {
-        $options[2] = '#f2f2ff';
-    }
-
-    if (false !== mb_strpos($options[3], ';')) {
-        $options[3] = '1px solid #08084d';
-    }
+    list($limit, $font_size, $bg, $border) = tad_honor_marquee_options($options);
+    $bg = htmlspecialchars($bg, ENT_QUOTES, 'UTF-8');
+    $border = htmlspecialchars($border, ENT_QUOTES, 'UTF-8');
 
     $form = "
     <style>
@@ -92,29 +92,29 @@ function tad_honor_marquee_edit($options)
     </style>
     <ol class='my-form'>
         <li class='my-row'>
-            <lable class='my-label'>" . _MB_TADHONOR_MARQUEE_OPT0 . "</lable>
+            <label class='my-label' for='tad-honor-marquee-limit'>" . _MB_TADHONOR_MARQUEE_OPT0 . "</label>
             <div class='my-content'>
-                <input type='text' class='my-input' name='options[0]' value='{$options[0]}' size=6>
+                <input type='number' min='1' max='100' class='my-input' id='tad-honor-marquee-limit' name='options[0]' value='{$limit}' size=6>
             </div>
         </li>
         <li class='my-row'>
-            <lable class='my-label'>" . _MB_TADHONOR_MARQUEE_OPT1 . "</lable>
+            <label class='my-label' for='tad-honor-marquee-size'>" . _MB_TADHONOR_MARQUEE_OPT1 . "</label>
             <div class='my-content'>
-                <input type='text' class='my-input' name='options[1]' value='{$options[1]}' size=6>rem
+                <input type='number' min='0.75' max='3' step='0.05' class='my-input' id='tad-honor-marquee-size' name='options[1]' value='{$font_size}' size=6>rem
             </div>
         </li>
         <li class='my-row'>
-            <lable class='my-label'>" . _MB_TADHONOR_MARQUEE_OPT2 . "</lable>
+            <label class='my-label' for='tad-honor-marquee-bg'>" . _MB_TADHONOR_MARQUEE_OPT2 . "</label>
             <div class='my-content'>
                 <div class='input-group'>
-                    <input type='text' class='my-input color-picker' data-hex='true' name='options[2]' value='{$options[2]}' size=6>
+                    <input type='text' class='my-input color-picker' data-hex='true' id='tad-honor-marquee-bg' name='options[2]' value='{$bg}' size=6>
                 </div>
             </div>
         </li>
         <li class='my-row'>
-            <lable class='my-label'>" . _MB_TADHONOR_MARQUEE_OPT3 . "</lable>
+            <label class='my-label' for='tad-honor-marquee-border'>" . _MB_TADHONOR_MARQUEE_OPT3 . "</label>
             <div class='my-content'>
-                <input type='text' class='my-input' name='options[3]' value='{$options[3]}' size=100>
+                <input type='text' class='my-input' id='tad-honor-marquee-border' name='options[3]' value='{$border}' size=100>
             </div>
         </li>
     </ol>";

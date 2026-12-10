@@ -16,3 +16,7 @@ define('_MD_TADHONOR_SMNAME1', '榮譽榜');
 define('_MD_TADHONOR_LIST', '榮譽榜一覽');
 
 define('_MD_TADHONOR_HONOR_VIEWS_INFO', '%s %s 於 %s 發布，共有 %s 人次閱讀');
+define('_MD_TADHONOR_NOT_FOUND', '找不到這筆榮譽榜資料');
+define('_MD_TADHONOR_TITLE_REQUIRED', '請填寫標題');
+define('_MD_TADHONOR_INVALID_DATE', '發佈日期格式不正確');
+define('_MD_TADHONOR_INVALID_URL', '相關連結僅能填寫 http:// 或 https:// 開頭的網址');

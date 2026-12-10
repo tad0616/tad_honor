@@ -28,6 +28,13 @@ function xoops_module_update_tad_honor(&$module, $old_version)
     if (Update::chk_fc_tag()) {
         Update::go_fc_tag();
     }
+    //補索引並放大點閱次數欄位
+    Update::go_indexes();
+    //列表 JSON 格式已變更，清除舊快取讓它重新產生
+    $json_file = XOOPS_ROOT_PATH . '/uploads/tad_honor_data.json';
+    if (is_file($json_file)) {
+        unlink($json_file);
+    }
 
     return true;
 }

@@ -12,37 +12,48 @@ function tad_honor_search($queryarray, $andor, $limit, $offset, $userid)
 {
     global $xoopsDB;
 
+    $andor = ('OR' === strtoupper((string) $andor)) ? 'OR' : 'AND';
+    $limit = max(0, (int) $limit);
+    $offset = max(0, (int) $offset);
+    $userid = (int) $userid;
+
+    $terms = [];
     if (is_array($queryarray)) {
-        foreach ($queryarray as $k => $v) {
-            $arr[$k] = $xoopsDB->escape($v);
+        foreach ($queryarray as $v) {
+            $v = trim((string) $v);
+            if ('' !== $v) {
+                //跳脫 LIKE 萬用字元，讓 % 與 _ 以字面搜尋
+                $terms[] = $xoopsDB->escape(addcslashes($v, '%_\\'));
+            }
         }
-        $queryarray = $arr;
-    } else {
-        $queryarray = [];
     }
-    $sql = 'SELECT `honor_sn`,`honor_title`,`honor_date`, `honor_uid` FROM ' . $xoopsDB->prefix('tad_honor') . ' where 1';
-    if (0 != $userid) {
-        $sql .= ' AND uid=' . $userid . ' ';
+
+    $sql = 'SELECT `honor_sn`, `honor_title`, `honor_date`, `honor_uid` FROM `' . $xoopsDB->prefix('tad_honor') . '` WHERE 1';
+    if (0 !== $userid) {
+        $sql .= ' AND `honor_uid` = ' . $userid;
     }
-    if (is_array($queryarray) && $count = count($queryarray)) {
-        $sql .= " AND ((`honor_title` LIKE '%{$queryarray[0]}%'  OR `honor_unit` LIKE '%{$queryarray[0]}%' OR  `honor_content` LIKE '%{$queryarray[0]}%')";
-        for ($i = 1; $i < $count; $i++) {
-            $sql .= " $andor ";
-            $sql .= "(`honor_title` LIKE '%{$queryarray[$i]}%' OR  `honor_unit` LIKE '%{$queryarray[$i]}%'  OR  `honor_content` LIKE '%{$queryarray[$i]}%')";
+    if (!empty($terms)) {
+        $groups = [];
+        foreach ($terms as $term) {
+            $groups[] = "(`honor_title` LIKE '%{$term}%' OR `honor_unit` LIKE '%{$term}%' OR `honor_content` LIKE '%{$term}%')";
         }
-        $sql .= ') ';
+        $sql .= ' AND (' . implode(" {$andor} ", $groups) . ')';
     }
-    $sql .= 'ORDER BY  `honor_date` DESC';
+    $sql .= ' ORDER BY `honor_date` DESC, `honor_sn` DESC';
     $result = $xoopsDB->query($sql, $limit, $offset);
     $ret = [];
-    $i = 0;
+    if (!$result) {
+        return $ret;
+    }
     while (false !== ($myrow = $xoopsDB->fetchArray($result))) {
-        $ret[$i]['image'] = 'images/coins.png';
-        $ret[$i]['link'] = 'index.php?honor_sn=' . $myrow['honor_sn'];
-        $ret[$i]['title'] = $myrow['honor_title'];
-        $ret[$i]['time'] = strtotime($myrow['honor_date']);
-        $ret[$i]['uid'] = $myrow['honor_uid'];
-        $i++;
+        $time = strtotime((string) $myrow['honor_date']);
+        $ret[] = [
+            'image' => 'images/coins.png',
+            'link' => 'index.php?honor_sn=' . (int) $myrow['honor_sn'],
+            'title' => $myrow['honor_title'],
+            'time' => false === $time ? 0 : $time,
+            'uid' => (int) $myrow['honor_uid'],
+        ];
     }
 
     return $ret;

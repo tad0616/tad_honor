@@ -54,32 +54,63 @@
         }
     }
 
-    $(document).ready(function () {
-        SetGlobals();
+    //尊重使用者的減少動態偏好，且不依賴 jQuery 是否已載入
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    function onReady(fn) {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', fn);
+        } else {
+            fn();
+        }
+    }
+
+    onReady(function () {
+        if (!SetGlobals()) {
+            return;
+        }
         InitializeButton();
         InitializeConfetti();
+        //彩帶播放數秒後自動停止，避免長時間佔用 CPU
+        deactivationTimerHandler = setTimeout(DeactivateConfetti, 8000);
 
-        $(window).resize(function () {
-            W = window.innerWidth;
-            H = window.innerHeight;
-            canvas.width = W;
-            canvas.height = H;
+        var resizeTimer;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(SetGlobals, 150);
         });
-
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                DeactivateConfetti();
+            }
+        });
     });
 
     function InitializeButton() {
-        $('#stopButton').click(DeactivateConfetti);
-        $('#startButton').click(RestartConfetti);
+        var stopButton = document.getElementById('stopButton');
+        var startButton = document.getElementById('startButton');
+        if (stopButton) {
+            stopButton.addEventListener('click', DeactivateConfetti);
+        }
+        if (startButton) {
+            startButton.addEventListener('click', RestartConfetti);
+        }
     }
 
     function SetGlobals() {
         canvas = document.getElementById("canvas");
+        if (!canvas) {
+            return false;
+        }
         ctx = canvas.getContext("2d");
-        W = window.innerWidth;
-        H = window.innerHeight;
+        //以 canvas 實際顯示尺寸為準，而非整個視窗
+        W = canvas.clientWidth || window.innerWidth;
+        H = canvas.clientHeight || window.innerHeight;
         canvas.width = W;
         canvas.height = H;
+        return true;
     }
 
     function InitializeConfetti() {
@@ -168,10 +199,7 @@
     }
 
     function StartConfetti() {
-        W = window.innerWidth;
-        H = window.innerHeight;
-        canvas.width = W;
-        canvas.height = H;
+        SetGlobals();
         (function animloop() {
             if (animationComplete) return null;
             animationHandler = requestAnimFrame(animloop);
