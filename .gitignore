@@ -3,3 +3,10 @@
 \#*
 *.bak
 .idea/
+.codegraph/
+.claude/settings.local.json
+*-old.php
+*-old.tpl
+*_bak.php
+/del*.php
+*.md
