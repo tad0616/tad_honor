@@ -6,13 +6,13 @@
   <table class="table table-striped table-hover align-middle">
     <thead>
       <tr>
-        <th>honor_person</th>
-        <th><{$smarty.const._MA_TADHONOR_HONOR_TITLE}></th>
-        <th><{$smarty.const._MA_TADHONOR_HONOR_CONTENT}></th>
-        <th><{$smarty.const._MA_TADHONOR_HONOR_UNIT}></th>
-        <th><{$smarty.const._MA_TADHONOR_HONOR_DATE}></th>
-        <th><{$smarty.const._MA_TADHONOR_HONOR_COUNTER}></th>
-        <th><{$smarty.const._TAD_FUNCTION}></th>
+        <th scope="col">honor_person</th>
+        <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_TITLE}></th>
+        <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_CONTENT}></th>
+        <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_UNIT}></th>
+        <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_DATE}></th>
+        <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_COUNTER}></th>
+        <th scope="col"><{$smarty.const._TAD_FUNCTION}></th>
       </tr>
     </thead>
     <tbody>
@@ -33,6 +33,7 @@
   </table>
   </div>
   <div class="text-center">
+    <{$token_form|default:''}>
     <input type="hidden" name="op" value="import_now">
     <button type="submit" class="btn btn-lg btn-primary"><i class="fa fa-cloud-download" aria-hidden="true"></i> <{$smarty.const._MA_TADHONOR_IMPORT}></button>
   </div>

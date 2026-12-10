@@ -5,6 +5,10 @@
       if (reduceMotion || !window.jQuery) {
         return;
       }
+      //jquery.marquee 外掛使用 jQuery 4 已移除的 $.isFunction，先補相容函式
+      if (!$.isFunction) {
+        $.isFunction = function (obj) { return typeof obj === 'function'; };
+      }
       $(document).ready(function () {
         if ($.fn.marquee2) {
           $("#tad_honor_marquee2").marquee2({yScroll: "bottom"});

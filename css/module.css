@@ -1,9 +1,9 @@
 /* Tad Honor — 榮譽榜前台與區塊樣式 */
 .tad-honor {
     --tad-honor-gold: #b7791f;
-    --tad-honor-gold-dark: #8a5a12;
+    --tad-honor-gold-dark: #664208;
     --tad-honor-ink: #2f2a1e;
-    --tad-honor-muted: #6b6250;
+    --tad-honor-muted: #4f4838;
     --tad-honor-line: #eadfc6;
     --tad-honor-card: #fffdf7;
     position: relative;
@@ -65,7 +65,7 @@
     background: var(--tad-honor-card);
     border: 1px solid var(--tad-honor-line);
     border-radius: 1rem;
-    box-shadow: 0 10px 30px rgba(138, 90, 18, .10), 0 2px 6px rgba(138, 90, 18, .06);
+    box-shadow: 0 10px 30px rgba(102, 66, 8, .10), 0 2px 6px rgba(102, 66, 8, .06);
     padding: clamp(1rem, 3vw, 1.75rem);
 }
 
@@ -269,7 +269,7 @@
 }
 
 .tad-honor-block-date {
-    color: #8a7a55;
+    color: #4f4838;
     font-size: .8rem;
     font-variant-numeric: tabular-nums;
 }
@@ -355,4 +355,37 @@
     .tad-honor-marquee li {
         white-space: normal;
     }
+}
+
+/* AAA 對比：Bootstrap 預設按鈕與 badge 對比不足 7:1，於模組範圍內加深 */
+.tad-honor .btn-primary {
+    --bs-btn-bg: #084298;
+    --bs-btn-border-color: #084298;
+    --bs-btn-hover-bg: #073d8a;
+    --bs-btn-hover-border-color: #073d8a;
+    --bs-btn-active-bg: #073d8a;
+    --bs-btn-active-border-color: #073d8a;
+}
+
+.tad-honor .btn-danger {
+    --bs-btn-bg: #9c1c2e;
+    --bs-btn-border-color: #9c1c2e;
+    --bs-btn-hover-bg: #8f1d2c;
+    --bs-btn-hover-border-color: #8f1d2c;
+    --bs-btn-active-bg: #8f1d2c;
+    --bs-btn-active-border-color: #8f1d2c;
+}
+
+.tad-honor-more .badge {
+    background-color: #0b5563;
+    color: #fff;
+}
+
+.tad-honor .btn-outline-secondary {
+    --bs-btn-color: #3f464d;
+    --bs-btn-border-color: #3f464d;
+    --bs-btn-hover-bg: #3f464d;
+    --bs-btn-hover-border-color: #3f464d;
+    --bs-btn-active-bg: #3f464d;
+    --bs-btn-active-border-color: #3f464d;
 }

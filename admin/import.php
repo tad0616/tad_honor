@@ -64,6 +64,7 @@ function list_fred_honorboard()
     }
 
     $xoopsTpl->assign('all_content', $all_content);
+    $xoopsTpl->assign('token_form', tad_honor_import_token_form());
 }
 
 //匯入
@@ -72,6 +73,7 @@ function list_fred_honorboard()
  */
 function import_now($honor_arr = [])
 {
+    tad_honor_import_check_token();
     global $xoopsDB, $xoopsUser, $xoopsModule, $json_file;
     $uid = $xoopsUser ? (int) $xoopsUser->uid() : 0;
 
@@ -118,4 +120,21 @@ function import_now($honor_arr = [])
     if (is_file($json_file)) {
         unlink($json_file);
     }
+}
+
+//匯入為狀態變更操作：只接受 POST 並驗證 XOOPS Token
+function tad_honor_import_check_token()
+{
+    if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check()) {
+        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
+        redirect_header('index.php', 3, $error);
+    }
+}
+
+function tad_honor_import_token_form()
+{
+    require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
+    $token = new \XoopsFormHiddenToken();
+
+    return $token->render();
 }

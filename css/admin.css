@@ -11,7 +11,7 @@
 .tad-honor-admin h2 {
     font-size: 1.35rem;
     font-weight: 700;
-    color: #8a5a12;
+    color: #664208;
     padding-bottom: .5rem;
     border-bottom: 2px solid #eadfc6;
     margin-bottom: 1rem;
@@ -19,7 +19,7 @@
 
 .tad-honor-import .table thead th {
     background: linear-gradient(180deg, #fdf3d7, #fbeecb);
-    color: #8a5a12;
+    color: #664208;
     border-bottom: 2px solid #b7791f;
     white-space: nowrap;
 }
@@ -30,7 +30,7 @@
 
 .tad-honor-import-content {
     max-width: 28rem;
-    color: #555;
+    color: #444;
     font-size: .92rem;
     overflow-wrap: anywhere;
 }
@@ -57,7 +57,7 @@ div.rmmenuicon a {
     border: 1px solid #e3d9c2;
     padding: 2px 5px 1px;
     margin: 3px;
-    color: #666;
+    color: #4f4838;
     background-color: #fffdf7;
     border-radius: 8px;
     transition: background-color .15s ease, border-color .15s ease;
@@ -78,7 +78,7 @@ div.rmmenuicon a:hover,
 div.rmmenuicon a:focus-visible {
     background-color: #fff6dd;
     border-color: #b7791f;
-    color: #8a5a12;
+    color: #664208;
 }
 
 /* 關於頁 */

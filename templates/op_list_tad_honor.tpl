@@ -19,7 +19,7 @@
                 return '';
             }
             return '<span class="tad-honor-actions">'
-                + '<a href="javascript:delete_tad_honor_func(' + row.honor_sn + ');" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_DEL}>" aria-label="<{$smarty.const._TAD_DEL}>"><i class="fa fa-trash" aria-hidden="true"></i></a>'
+                + '<button type="button" onclick="delete_tad_honor_func(' + row.honor_sn + ')" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_DEL}>" aria-label="<{$smarty.const._TAD_DEL}>"><i class="fa fa-trash" aria-hidden="true"></i></button>'
                 + '<a href="<{$xoops_url}>/modules/tad_honor/index.php?op=tad_honor_form&honor_sn=' + row.honor_sn + '" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_EDIT}>" aria-label="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pencil" aria-hidden="true"></i></a>'
                 + '</span>';
         }
@@ -39,20 +39,20 @@
     </script>
 
     <div id="confetti_content" class="tad-honor-card">
-        <table data-toggle="table" data-pagination="true" data-search="true" data-mobile-responsive="true" data-url="<{$xoops_upload_url|default:''}>/tad_honor_data.json?v=<{$json_version|default:''}>" class="table table-hover tad-honor-table">
+        <table aria-label="<{$smarty.const._MD_TADHONOR_LIST}>" data-toggle="table" data-pagination="true" data-search="true" data-mobile-responsive="true" data-url="<{$xoops_upload_url|default:''}>/tad_honor_data.json?v=<{$json_version|default:''}>" class="table table-hover tad-honor-table">
             <thead>
                 <tr>
-                    <th data-field="honor_date" data-sortable="true" class="text-center text-nowrap">
+                    <th scope="col" data-field="honor_date" data-sortable="true" class="text-center text-nowrap">
                         <{$smarty.const._MD_TADHONOR_HONOR_DATE}>
                     </th>
-                    <th data-field="honor_title_link">
+                    <th scope="col" data-field="honor_title_link">
                         <{$smarty.const._MD_TADHONOR_HONOR_TITLE}>
                     </th>
-                    <th data-field="honor_unit" data-sortable="true" class="text-center text-nowrap">
+                    <th scope="col" data-field="honor_unit" data-sortable="true" class="text-center text-nowrap">
                         <{$smarty.const._MD_TADHONOR_HONOR_UNIT}>
                     </th>
                     <{if ($tad_honor_adm|default:false) or ($post_power|default:false)}>
-                        <th data-field="honor_function" data-formatter="tadHonorFunctionFormatter" data-searchable="false" class="text-center text-nowrap"><{$smarty.const._TAD_FUNCTION}></th>
+                        <th scope="col" data-field="honor_function" data-formatter="tadHonorFunctionFormatter" data-searchable="false" class="text-center text-nowrap"><{$smarty.const._TAD_FUNCTION}></th>
                     <{/if}>
                 </tr>
             </thead>
@@ -63,5 +63,21 @@
         <div class="tad-honor-toolbar">
             <a href="<{$xoops_url}>/modules/tad_honor/index.php?op=tad_honor_form" class="btn btn-primary tad-honor-add"><i class="fa fa-square-plus" aria-hidden="true"></i> <{$smarty.const._TAD_ADD}></a>
         </div>
+    <{/if}>
+    <{if ($tad_honor_adm|default:false) or ($post_power|default:false)}>
+        <form id="tad-honor-delete-form" action="<{$xoops_url}>/modules/tad_honor/index.php" method="post" class="d-none">
+            <{$token_form|default:''}>
+            <input type="hidden" name="op" value="delete_tad_honor">
+            <input type="hidden" name="honor_sn" id="tad-honor-delete-sn" value="">
+        </form>
+        <script>
+            function delete_tad_honor_func(honor_sn) {
+                if (!window.confirm('<{$smarty.const._MD_TADHONOR_DELETE_CONFIRM}>')) {
+                    return;
+                }
+                document.getElementById('tad-honor-delete-sn').value = honor_sn;
+                document.getElementById('tad-honor-delete-form').submit();
+            }
+        </script>
     <{/if}>
 </section>

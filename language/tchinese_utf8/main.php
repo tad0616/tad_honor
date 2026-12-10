@@ -20,3 +20,5 @@ define('_MD_TADHONOR_NOT_FOUND', '找不到這筆榮譽榜資料');
 define('_MD_TADHONOR_TITLE_REQUIRED', '請填寫標題');
 define('_MD_TADHONOR_INVALID_DATE', '發佈日期格式不正確');
 define('_MD_TADHONOR_INVALID_URL', '相關連結僅能填寫 http:// 或 https:// 開頭的網址');
+define('_MD_TADHONOR_DELETE_CONFIRM', '確定要刪除這筆榮譽榜資料嗎？');
+define('_MD_TADHONOR_NEW_WINDOW', '（另開新視窗）');

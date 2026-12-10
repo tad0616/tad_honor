@@ -80,6 +80,7 @@ function list_tadnews($ncsn)
     }
 
     $xoopsTpl->assign('all_content', $all_content);
+    $xoopsTpl->assign('token_form', tad_honor_import_token_form());
     $xoopsTpl->assign('ncsn', (int) $ncsn);
 }
 
@@ -90,6 +91,7 @@ function list_tadnews($ncsn)
  */
 function import_now($nsn_arr, $ncsn)
 {
+    tad_honor_import_check_token();
     global $xoopsDB, $xoopsModuleConfig, $json_file;
 
     $ids = array_values(array_unique(array_filter(array_map('intval', (array) $nsn_arr))));
@@ -127,4 +129,21 @@ function import_now($nsn_arr, $ncsn)
     if (is_file($json_file)) {
         unlink($json_file);
     }
+}
+
+//匯入為狀態變更操作：只接受 POST 並驗證 XOOPS Token
+function tad_honor_import_check_token()
+{
+    if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check()) {
+        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
+        redirect_header('index.php', 3, $error);
+    }
+}
+
+function tad_honor_import_token_form()
+{
+    require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
+    $token = new \XoopsFormHiddenToken();
+
+    return $token->render();
 }

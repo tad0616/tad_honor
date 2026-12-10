@@ -20,3 +20,5 @@ define('_MD_TADHONOR_NOT_FOUND', 'Honor roll entry not found');
 define('_MD_TADHONOR_TITLE_REQUIRED', 'Please enter a title');
 define('_MD_TADHONOR_INVALID_DATE', 'Invalid release date');
 define('_MD_TADHONOR_INVALID_URL', 'Related links must start with http:// or https://');
+define('_MD_TADHONOR_DELETE_CONFIRM', 'Delete this honor roll entry?');
+define('_MD_TADHONOR_NEW_WINDOW', '(opens in a new window)');

@@ -3,7 +3,6 @@ use Xmf\Request;
 use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tadtools\Wcag;
@@ -142,13 +141,22 @@ function tad_honor_get_input()
     ];
 }
 
-//XOOPS表單安全檢查
+//XOOPS表單安全檢查：狀態變更操作只接受 POST 並驗證 Token，不因伺服器位址而跳過
 function tad_honor_check_token()
 {
-    if (($_SERVER['SERVER_ADDR'] ?? '') !== '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
+    if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check()) {
         $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
         redirect_header('index.php', 3, $error);
     }
+}
+
+//產生表單 Token 隱藏欄位（表單、刪除確認共用）
+function tad_honor_token_form()
+{
+    require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
+    $token = new \XoopsFormHiddenToken();
+
+    return $token->render();
 }
 
 //以流水號秀出某筆tad_honor資料內容
@@ -195,8 +203,7 @@ function show_one_tad_honor($honor_sn = 0)
     $can_post = tad_honor_can_post();
     $can_manage = tad_honor_can_manage($honor_uid);
     if ($can_manage) {
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_tad_honor_func', 'index.php?op=delete_tad_honor&honor_sn=', 'honor_sn');
+        $xoopsTpl->assign('token_form', tad_honor_token_form());
     }
 
     $xoopsTpl->assign('show_honor_sn_files', $show_honor_sn_files);
@@ -250,6 +257,8 @@ function delete_tad_honor($honor_sn = 0)
     if (!tad_honor_can_manage($all['honor_uid'])) {
         redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
     }
+    //刪除只接受 POST + Token，避免 GET 連結或跨站請求觸發
+    tad_honor_check_token();
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_honor') . '` WHERE `honor_sn` = ?';
     Utility::query($sql, 'i', [$honor_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -269,8 +278,7 @@ function list_tad_honor()
 
     $can_post = tad_honor_can_post();
     if ($can_post) {
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('delete_tad_honor_func', 'index.php?op=delete_tad_honor&honor_sn=', 'honor_sn');
+        $xoopsTpl->assign('token_form', tad_honor_token_form());
     }
 
     $xoopsTpl->assign('post_power', $can_post);
@@ -478,10 +486,7 @@ function tad_honor_form($honor_sn = 0)
     $xoopsTpl->assign('up_honor_sn_form', $up_honor_sn_form);
 
     //加入Token安全機制
-    require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
-    $token = new \XoopsFormHiddenToken();
-    $token_form = $token->render();
-    $xoopsTpl->assign('token_form', $token_form);
+    $xoopsTpl->assign('token_form', tad_honor_token_form());
     $xoopsTpl->assign('now_op', 'tad_honor_form');
     $xoopsTpl->assign('next_op', $op);
 }

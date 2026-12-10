@@ -3,12 +3,12 @@
     <table class="table table-striped table-hover align-middle">
         <thead>
         <tr>
-            <th><{$smarty.const._MA_TADHONOR_HONOR_TITLE}></th>
-            <th><{$smarty.const._MA_TADHONOR_HONOR_CONTENT}></th>
-            <th><{$smarty.const._MA_TADHONOR_HONOR_UID}></th>
-            <th><{$smarty.const._MA_TADHONOR_HONOR_DATE}></th>
-            <th><{$smarty.const._MA_TADHONOR_HONOR_COUNTER}></th>
-            <th><{$smarty.const._TAD_FUNCTION}></th>
+            <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_TITLE}></th>
+            <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_CONTENT}></th>
+            <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_UID}></th>
+            <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_DATE}></th>
+            <th scope="col"><{$smarty.const._MA_TADHONOR_HONOR_COUNTER}></th>
+            <th scope="col"><{$smarty.const._TAD_FUNCTION}></th>
         </tr>
         </thead>
         <tbody>
@@ -28,7 +28,8 @@
     </table>
     </div>
     <div class="text-center">
-        <input type="hidden" name="op" value="import_now">
+        <{$token_form|default:''}>
+    <input type="hidden" name="op" value="import_now">
         <input type="hidden" name="ncsn" value="<{$ncsn|default:''}>">
         <button type="submit" class="btn btn-lg btn-primary"><i class="fa fa-cloud-download" aria-hidden="true"></i> <{$smarty.const._MA_TADHONOR_IMPORT}></button>
     </div>

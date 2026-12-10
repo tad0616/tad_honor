@@ -2,8 +2,8 @@
     <form action="index.php" method="post" id="myForm" enctype="multipart/form-data" class="form-horizontal tad-honor-card" role="form">
 
       <!--標題-->
-      <div class="form-group row mb-3">
-        <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label" for="honor_title">
+      <div class="row mb-3">
+        <label class="col-sm-2 col-form-label text-sm-end" for="honor_title">
           <{$smarty.const._MD_TADHONOR_HONOR_TITLE}>
         </label>
         <div class="col-sm-10">
@@ -12,8 +12,8 @@
       </div>
 
       <!--發佈日期-->
-      <div class="form-group row mb-3">
-        <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label" for="honor_date">
+      <div class="row mb-3">
+        <label class="col-sm-2 col-form-label text-sm-end" for="honor_date">
           <{$smarty.const._MD_TADHONOR_HONOR_DATE}>
         </label>
         <div class="col-sm-4">
@@ -21,7 +21,7 @@
         </div>
 
         <!--發布單位-->
-        <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label" for="honor_unit">
+        <label class="col-sm-2 col-form-label text-sm-end" for="honor_unit">
           <{$smarty.const._MD_TADHONOR_HONOR_UNIT}>
         </label>
         <div class="col-sm-4">
@@ -34,8 +34,8 @@
       </div>
 
       <!--詳細內容-->
-      <div class="form-group row mb-3">
-        <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label">
+      <div class="row mb-3">
+        <label class="col-sm-2 col-form-label text-sm-end">
           <{$smarty.const._MD_TADHONOR_HONOR_CONTENT}>
         </label>
         <div class="col-sm-10">
@@ -44,8 +44,8 @@
       </div>
 
       <!--相關連結-->
-      <div class="form-group row mb-3">
-        <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label" for="honor_url">
+      <div class="row mb-3">
+        <label class="col-sm-2 col-form-label text-sm-end" for="honor_url">
           <{$smarty.const._MD_TADHONOR_HONOR_URL}>
         </label>
         <div class="col-sm-10">
@@ -54,8 +54,8 @@
       </div>
 
       <!--上傳-->
-      <div class="form-group row mb-3">
-        <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label">
+      <div class="row mb-3">
+        <label class="col-sm-2 col-form-label text-sm-end">
           <{$smarty.const._MD_TADHONOR_UP_HONOR_SN}>
         </label>
         <div class="col-sm-10">
