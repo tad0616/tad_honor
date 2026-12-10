@@ -305,10 +305,14 @@
     text-overflow: ellipsis;
 }
 
-.tad-honor-marquee-icon {
+.tad-honor-marquee-icon,
+.tad-honor-marquee .tad-marquee-item img {
     width: 1em;
     height: 1em;
+    max-height: 1em;
     flex: 0 0 auto;
+    vertical-align: middle;
+    margin-right: .4rem;
 }
 
 .tad-honor-marquee a {
