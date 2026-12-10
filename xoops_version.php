@@ -3,38 +3,37 @@ $modversion = [];
 global $xoopsConfig;
 
 //---模組基本資訊---//
-$modversion['name'] = _MI_TADHONOR_NAME;
-// $modversion['version'] = '2.0';
-$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '3.0.1-Stable' : '3.0.1';
+$modversion['name']        = _MI_TADHONOR_NAME;
+$modversion['version']     = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '3.1-Stable' : '3.1';
 $modversion['description'] = _MI_TADHONOR_DESC;
-$modversion['author'] = _MI_TADHONOR_AUTHOR;
-$modversion['credits'] = _MI_TADHONOR_CREDITS;
-$modversion['help'] = 'page=help';
-$modversion['license'] = 'GPL see LICENSE';
+$modversion['author']      = _MI_TADHONOR_AUTHOR;
+$modversion['credits']     = _MI_TADHONOR_CREDITS;
+$modversion['help']        = 'page=help';
+$modversion['license']     = 'GPL see LICENSE';
 $modversion['license_url'] = 'www.gnu.org/licenses/gpl-2.0.html/';
-$modversion['image'] = 'images/logo_' . ($xoopsConfig['language'] ?? 'tchinese_utf8') . '.png';
-$modversion['dirname'] = basename(__DIR__);
+$modversion['image']       = 'images/logo_' . ($xoopsConfig['language'] ?? 'tchinese_utf8') . '.png';
+$modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date'] = '2026-12-10';
-$modversion['module_website_url'] = 'https://tad0616.net';
+$modversion['release_date']        = '2026-12-10';
+$modversion['module_website_url']  = 'https://tad0616.net';
 $modversion['module_website_name'] = _MI_TADHONOR_AUTHOR_WEB;
-$modversion['module_status'] = 'release';
-$modversion['author_website_url'] = 'https://tad0616.net';
+$modversion['module_status']       = 'release';
+$modversion['author_website_url']  = 'https://tad0616.net';
 $modversion['author_website_name'] = _MI_TADHONOR_AUTHOR_WEB;
-$modversion['min_php'] = 7.4;
-$modversion['min_xoops'] = '2.5.10';
+$modversion['min_php']             = 8.3;
+$modversion['min_xoops']           = '2.5.11';
 
 //---paypal資訊---//
 $modversion['paypal'] = [
-    'business' => 'tad0616@gmail.com',
-    'item_name' => 'Donation : ' . _MI_TAD_WEB,
-    'amount' => 0,
+    'business'      => 'tad0616@gmail.com',
+    'item_name'     => 'Donation : ' . _MI_TAD_WEB,
+    'amount'        => 0,
     'currency_code' => 'USD',
 ];
 //---安裝設定---//
-$modversion['onInstall'] = 'include/onInstall.php';
-$modversion['onUpdate'] = 'include/onUpdate.php';
+$modversion['onInstall']   = 'include/onInstall.php';
+$modversion['onUpdate']    = 'include/onUpdate.php';
 $modversion['onUninstall'] = 'include/onUninstall.php';
 
 //---啟動後台管理界面選單---//
@@ -42,18 +41,18 @@ $modversion['system_menu'] = 1;
 
 //---資料表架構---//
 $modversion['sqlfile']['mysql'] = 'sql/mysql.sql';
-$modversion['tables'] = ['tad_honor', 'tad_honor_files_center'];
+$modversion['tables']           = ['tad_honor', 'tad_honor_files_center'];
 
 //---管理介面設定---//
-$modversion['hasAdmin'] = 1;
+$modversion['hasAdmin']   = 1;
 $modversion['adminindex'] = 'admin/main.php';
-$modversion['adminmenu'] = 'admin/menu.php';
+$modversion['adminmenu']  = 'admin/menu.php';
 
 //---使用者主選單設定---//
 $modversion['hasMain'] = 1;
 
 //---搜尋設定---//
-$modversion['hasSearch'] = 1;
+$modversion['hasSearch']      = 1;
 $modversion['search']['file'] = 'include/tad_honor_search.php';
 $modversion['search']['func'] = 'tad_honor_search';
 
@@ -67,40 +66,40 @@ $modversion['templates'] = [
 //---區塊設定 (索引為固定值，若欲刪除區塊記得補上索引，避免區塊重複)---//
 $modversion['blocks'] = [
     1 => [
-        'file' => 'tad_honor_list.php',
-        'name' => _MI_TADHONOR_LIST_BLOCK_NAME,
+        'file'        => 'tad_honor_list.php',
+        'name'        => _MI_TADHONOR_LIST_BLOCK_NAME,
         'description' => _MI_TADHONOR_LIST_BLOCK_DESC,
-        'show_func' => 'tad_honor_list',
-        'template' => 'tad_honor_list.tpl',
-        'edit_func' => 'tad_honor_list_edit',
-        'options' => '10',
+        'show_func'   => 'tad_honor_list',
+        'template'    => 'tad_honor_list.tpl',
+        'edit_func'   => 'tad_honor_list_edit',
+        'options'     => '10',
     ],
     2 => [
-        'file' => 'tad_honor_marquee.php',
-        'name' => _MI_TADHONOR_MARQUEE_BLOCK_NAME,
+        'file'        => 'tad_honor_marquee.php',
+        'name'        => _MI_TADHONOR_MARQUEE_BLOCK_NAME,
         'description' => _MI_TADHONOR_MARQUEE_BLOCK_DESC,
-        'show_func' => 'tad_honor_marquee',
-        'template' => 'tad_honor_marquee.tpl',
-        'edit_func' => 'tad_honor_marquee_edit',
-        'options' => '6|1.5|#f2f2ff|1px solid #08084d|up|15|top',
+        'show_func'   => 'tad_honor_marquee',
+        'template'    => 'tad_honor_marquee.tpl',
+        'edit_func'   => 'tad_honor_marquee_edit',
+        'options'     => '6|1.5|#f2f2ff|1px solid #08084d|left|30|right',
     ],
 ];
 
 $modversion['config'] = [
     [
-        'name' => 'honor_unit',
-        'title' => '_MI_TADHONOR_HONOR_UNIT',
+        'name'        => 'honor_unit',
+        'title'       => '_MI_TADHONOR_HONOR_UNIT',
         'description' => '_MI_TADHONOR_HONOR_UNIT_DESC',
-        'formtype' => 'textbox',
-        'valuetype' => 'text',
-        'default' => _MI_TADHONOR_HONOR_UNIT_DEFAULT,
+        'formtype'    => 'textbox',
+        'valuetype'   => 'text',
+        'default'     => _MI_TADHONOR_HONOR_UNIT_DEFAULT,
     ],
     [
-        'name' => 'show_confetti',
-        'title' => '_MI_TADHONOR_SHOW_CONFETTI',
+        'name'        => 'show_confetti',
+        'title'       => '_MI_TADHONOR_SHOW_CONFETTI',
         'description' => '_MI_TADHONOR_SHOW_CONFETTI_DESC',
-        'formtype' => 'yesno',
-        'valuetype' => 'int',
-        'default' => 1,
+        'formtype'    => 'yesno',
+        'valuetype'   => 'int',
+        'default'     => 1,
     ],
 ];
