@@ -14,6 +14,8 @@ Tad Honor 3.1 (released on 2026-12-10)
 12. Remove leftover Bootstrap 3/4 classes
 13. Filter entry content with HTMLPurifier to block malicious code (XSS)
 14. Fix a failed validation while editing returning to the add form
+15. On XOOPS 2.5.x without HTMLPurifier, entry content is filtered with a whitelist (basic formatting only; embedded videos and style are removed)
+16. Minimum requirements raised to PHP 8.3 and XOOPS 2.5.11
 
 Tad Honor 3.0 (released on 2024-12-12)
 ====================================

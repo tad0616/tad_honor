@@ -2,10 +2,12 @@
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
 /**
- * 以 HTMLPurifier 允許清單清理富文字 HTML（移除 script、事件屬性、javascript: 等危險內容）
+ * 清理富文字 HTML，移除 script、事件屬性、javascript: 等危險內容
  *
- * HTMLPurifier 由 XOOPS 核心的 xoops_lib/vendor 提供；
- * 找不到時回傳 null，由呼叫端決定替代處理（輸出時改為跳脫），不輸出未過濾的 HTML。
+ * 1. 有 HTMLPurifier（XOOPS 2.7.x 的 xoops_lib/vendor 內含）時用 HTMLPurifier 允許清單
+ * 2. 沒有時（部分 XOOPS 2.5.x）改用 Xmf\FilterInput 白名單：只保留基本排版標籤與屬性，
+ *    內嵌 iframe、style 等會被移除
+ * 3. 兩者都沒有時回傳 null，由呼叫端決定替代處理（輸出時改為跳脫），不輸出未過濾的 HTML
  *
  * @param string|null $html
  * @return string|null
@@ -39,14 +41,47 @@ function tad_honor_purify_html(?string $html = null)
         }
     }
 
-    if (false === $purifier) {
-        return null;
-    }
-
     $html = (string) $html;
     if ('' === trim($html)) {
         return '';
     }
 
-    return $purifier->purify($html);
+    if (false !== $purifier) {
+        return $purifier->purify($html);
+    }
+
+    return tad_honor_filter_html_basic($html);
+}
+
+/**
+ * 沒有 HTMLPurifier 時的備援：以 Xmf\FilterInput 白名單保留基本排版標籤與屬性
+ *
+ * 內嵌 iframe、style、script 等連同內容一併移除；屬性只保留白名單，
+ * 網址只允許 http(s)、mailto、tel 或相對路徑（見 class/HtmlFilter.php）。Xmf 也不存在時回傳 null。
+ *
+ * @param string $html
+ * @return string|null
+ */
+function tad_honor_filter_html_basic(string $html)
+{
+    if (!class_exists('Xmf\FilterInput') || !class_exists('XoopsModules\Tad_honor\HtmlFilter')) {
+        return null;
+    }
+
+    // 先連同內容移除不允許的區塊元素，避免 script／style 內文殘留成文字
+    $html = (string) preg_replace('#<(script|style|iframe|object|embed|noscript|template|textarea|select|svg|math)\b[^>]*>.*?</\1\s*>#is', '', $html);
+
+    $tags = [
+        'p', 'br', 'hr', 'div', 'span', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'sub', 'sup',
+        'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'pre', 'code',
+        'ul', 'ol', 'li', 'dl', 'dt', 'dd',
+        'a', 'img',
+        'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+    ];
+    $attrs = [
+        'href', 'target', 'rel', 'src', 'alt', 'title', 'width', 'height',
+        'colspan', 'rowspan', 'scope', 'class', 'role', 'aria-label',
+    ];
+
+    return (string) \XoopsModules\Tad_honor\HtmlFilter::getInstance($tags, $attrs, 0, 0, 1)->process($html);
 }

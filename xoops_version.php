@@ -16,14 +16,14 @@ $modversion['image'] = 'images/logo_' . ($xoopsConfig['language'] ?? 'tchinese_u
 $modversion['dirname'] = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date'] = '2026-12-10';
+$modversion['release_date'] = '2026-12-10'; // release: 2026-12-10 v3.1
 $modversion['module_website_url'] = 'https://tad0616.net';
 $modversion['module_website_name'] = _MI_TADHONOR_AUTHOR_WEB;
 $modversion['module_status'] = 'release';
 $modversion['author_website_url'] = 'https://tad0616.net';
 $modversion['author_website_name'] = _MI_TADHONOR_AUTHOR_WEB;
-$modversion['min_php'] = 7.4;
-$modversion['min_xoops'] = '2.5.10';
+$modversion['min_php'] = 8.3;
+$modversion['min_xoops'] = '2.5.11';
 
 //---paypal資訊---//
 $modversion['paypal'] = [
