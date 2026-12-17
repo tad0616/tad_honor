@@ -1,5 +1,5 @@
 <{if $block.content|default:false}>
-  <div id="tad_honor_marquee2" class="tad-honor-marquee" style="height: <{$block.height|default:1.5}>rem; background-color: <{$block.options2|default:'#f2f2ff'}>; border: <{$block.options3|default:'1px solid #08084d'}>; font-size: <{$block.options1|default:1}>rem;"></div>
+  <div id="tad_honor_marquee2" class="tad-honor-marquee" style="height: <{$block.height|default:1.5}>rem; background-color: <{$block.options2|default:'#f2f2ff'}>; color: <{$block.text_color|default:'#1a1a1a'}>; border: <{$block.options3|default:'1px solid #08084d'}>; font-size: <{$block.options1|default:1}>rem;"></div>
   <script type="text/javascript">
     (function () {
       function initTadHonorMarquee() {

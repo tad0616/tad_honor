@@ -1,11 +1,22 @@
 /* Tad Honor — 榮譽榜前台與區塊樣式 */
-.tad-honor {
+/* 配色變數：前台頁面與區塊共用 */
+.tad-honor,
+.tad-honor-block-list,
+.tad-honor-more,
+.tad-honor-marquee {
     --tad-honor-gold: #b7791f;
     --tad-honor-gold-dark: #664208;
     --tad-honor-ink: #2f2a1e;
     --tad-honor-muted: #4f4838;
     --tad-honor-line: #eadfc6;
     --tad-honor-card: #fffdf7;
+    /* 區塊用半透明色，文字顏色沿用佈景，在淺色與深色佈景下都看得清楚 */
+    --tad-honor-block-divider: rgba(183, 121, 31, .35);
+    --tad-honor-block-hover: rgba(183, 121, 31, .14);
+    --tad-honor-badge-bg: #0b5563;
+}
+
+.tad-honor {
     position: relative;
     color: var(--tad-honor-ink);
 }
@@ -231,7 +242,9 @@
 }
 
 .tad-honor-block-list li {
-    border-bottom: 1px dashed #eadfc6;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px dashed var(--tad-honor-block-divider);
 }
 
 .tad-honor-block-list li:last-child {
@@ -251,7 +264,7 @@
 
 .tad-honor-block-list a:hover,
 .tad-honor-block-list a:focus-visible {
-    background-color: #fff6dd;
+    background-color: var(--tad-honor-block-hover);
     transform: translateX(2px);
 }
 
@@ -269,7 +282,8 @@
 }
 
 .tad-honor-block-date {
-    color: #4f4838;
+    /* 沿用佈景文字顏色，以字級區分層次，避免深色佈景下對比不足 */
+    color: inherit;
     font-size: .8rem;
     font-variant-numeric: tabular-nums;
 }
@@ -381,7 +395,7 @@
 }
 
 .tad-honor-more .badge {
-    background-color: #0b5563;
+    background-color: var(--tad-honor-badge-bg);
     color: #fff;
 }
 

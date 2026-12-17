@@ -48,6 +48,33 @@ function tad_honor_marquee_options($options)
     return [$limit, $font_size, $bg, $border, $direction, $speed, $button_position];
 }
 
+//依背景色亮度挑選對比較高的文字顏色（深色或白色），避免與佈景文字色衝突
+function tad_honor_marquee_text_color(string $bg): string
+{
+    $hex = ltrim($bg, '#');
+    if (3 === strlen($hex)) {
+        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+    $hex = substr($hex, 0, 6);
+    if (!preg_match('/^[0-9a-fA-F]{6}$/', $hex)) {
+        return '#1a1a1a';
+    }
+
+    //WCAG 相對亮度
+    $luminance = 0;
+    foreach ([0 => 0.2126, 2 => 0.7152, 4 => 0.0722] as $pos => $weight) {
+        $c = hexdec(substr($hex, $pos, 2)) / 255;
+        $c = $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        $luminance += $weight * $c;
+    }
+
+    //與 #1a1a1a（亮度約 0.0103）及白色比較對比值，取較高者
+    $dark_contrast = ($luminance + 0.05) / (0.0103 + 0.05);
+    $light_contrast = 1.05 / ($luminance + 0.05);
+
+    return $dark_contrast >= $light_contrast ? '#1a1a1a' : '#ffffff';
+}
+
 //區塊主函式 (tad_honor_marquee)
 /**
  * @param $options
@@ -62,6 +89,7 @@ function tad_honor_marquee($options)
     $block['options1'] = $font_size;
     $block['height'] = round($font_size * 1.5, 2);
     $block['options2'] = $bg;
+    $block['text_color'] = tad_honor_marquee_text_color($bg);
     $block['options3'] = $border;
     $block['direction'] = $direction;
     $block['speed'] = $speed;

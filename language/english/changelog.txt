@@ -1,3 +1,9 @@
+Tad Honor 3.2 (released on 2026-12-17)
+====================================
+1. Fix text color, size and font set in the editor being lost after saving on XOOPS 2.5.x
+2. Block colors now follow the theme text color and stay readable on dark themes; marquee text color adapts to its background color
+3. Remove duplicated menu styles from the latest honors block and move the "more" link text to a language constant
+
 Tad Honor 3.1 (released on 2026-12-10)
 ====================================
 1. Fix shared list JSON cache leaking the cache creator's edit/delete buttons to every visitor (or hiding them from admins); action buttons are now generated per current user

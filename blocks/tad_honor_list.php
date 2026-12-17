@@ -8,7 +8,6 @@ use XoopsModules\Tadtools\Utility;
 function tad_honor_list($options)
 {
     global $xoopsDB, $xoTheme;
-    $xoTheme->addStylesheet('modules/tadtools/css/vertical_menu.css');
     $xoTheme->addStylesheet('modules/tad_honor/css/module.css');
 
     //{$options[0]} : 顯示幾筆榮譽榜資料？

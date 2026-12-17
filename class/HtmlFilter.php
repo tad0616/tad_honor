@@ -69,6 +69,11 @@ class HtmlFilter extends \Xmf\FilterInput
                 if ('_blank' !== $check) {
                     continue;
                 }
+            } elseif ('style' === $name) {
+                $decoded = $this->filterStyle($decoded);
+                if ('' === $decoded) {
+                    continue;
+                }
             } elseif (false !== strpos($check, 'javascript:') || false !== strpos($check, 'expression(')) {
                 continue;
             }
@@ -77,5 +82,58 @@ class HtmlFilter extends \Xmf\FilterInput
         }
 
         return $newSet;
+    }
+
+    /**
+     * 過濾 style 屬性：只保留排版用的 CSS 屬性，值不得含 url()、expression() 等危險寫法
+     *
+     * @param string $style 例如 'color:#d35400; font-size:2rem;'
+     * @return string 過濾後的 style，全部不合格時回傳空字串
+     */
+    protected function filterStyle(string $style): string
+    {
+        $allowedProps = [
+            'color', 'background-color', 'font-size', 'font-family', 'font-weight', 'font-style',
+            'text-decoration', 'text-decoration-line', 'text-align', 'text-indent', 'line-height',
+            'letter-spacing', 'vertical-align', 'width', 'height', 'max-width',
+            'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+            'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+            'border', 'border-width', 'border-style', 'border-color', 'border-collapse', 'border-spacing',
+            'float', 'list-style-type',
+        ];
+        $allowedFuncs = ['rgb', 'rgba', 'hsl', 'hsla'];
+
+        // 含註解、跳脫字元或角括號的 style 一律不保留，避免繞過檢查
+        if (preg_match('#/\*|\\\\|[<>]#', $style)) {
+            return '';
+        }
+
+        $result = [];
+        foreach (explode(';', $style) as $declaration) {
+            $parts = explode(':', $declaration, 2);
+            if (2 !== count($parts)) {
+                continue;
+            }
+            $prop = strtolower(trim($parts[0]));
+            $value = trim($parts[1]);
+            if ('' === $value || !in_array($prop, $allowedProps, true)) {
+                continue;
+            }
+            // 值只允許文字、數字、空白與 # . , % ' " ( ) - + ! _（字型名稱可能是中文）
+            if (!preg_match('/^[\p{L}\p{N}\s#.,%\'"()\-+!_]+$/u', $value)) {
+                continue;
+            }
+            // 括號只允許顏色函式，排除 url()、expression() 等
+            if (false !== strpos($value, '(')) {
+                preg_match_all('/([a-z-]*)\s*\(/i', $value, $m);
+                $funcs = array_map('strtolower', $m[1]);
+                if (array_diff($funcs, $allowedFuncs)) {
+                    continue;
+                }
+            }
+            $result[] = $prop . ':' . $value;
+        }
+
+        return $result ? implode('; ', $result) . ';' : '';
     }
 }

@@ -6,7 +6,7 @@ defined('XOOPS_ROOT_PATH') || exit('Restricted access');
  *
  * 1. 有 HTMLPurifier（XOOPS 2.7.x 的 xoops_lib/vendor 內含）時用 HTMLPurifier 允許清單
  * 2. 沒有時（部分 XOOPS 2.5.x）改用 Xmf\FilterInput 白名單：只保留基本排版標籤與屬性，
- *    內嵌 iframe、style 等會被移除
+ *    內嵌 iframe、<style> 標籤等會被移除；style 屬性只保留文字顏色、大小、字型等排版 CSS
  * 3. 兩者都沒有時回傳 null，由呼叫端決定替代處理（輸出時改為跳脫），不輸出未過濾的 HTML
  *
  * @param string|null $html
@@ -80,7 +80,7 @@ function tad_honor_filter_html_basic(string $html)
     ];
     $attrs = [
         'href', 'target', 'rel', 'src', 'alt', 'title', 'width', 'height',
-        'colspan', 'rowspan', 'scope', 'class', 'role', 'aria-label',
+        'colspan', 'rowspan', 'scope', 'class', 'role', 'aria-label', 'style',
     ];
 
     return (string) \XoopsModules\Tad_honor\HtmlFilter::getInstance($tags, $attrs, 0, 0, 1)->process($html);

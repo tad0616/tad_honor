@@ -19,3 +19,4 @@ define('_MB_TADHONOR_MARQUEE_BTN_TOP_RIGHT', '右上角');
 define('_MB_TADHONOR_MARQUEE_BTN_BOTTOM_LEFT', '左下角');
 define('_MB_TADHONOR_MARQUEE_BTN_BOTTOM_RIGHT', '右下角');
 define('_MB_TADHONOR_MARQUEE_BTN_NONE', '不顯示');
+define('_MB_TADHONOR_MORE', '更多榮譽榜');

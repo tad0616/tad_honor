@@ -20,3 +20,4 @@ define('_MB_TADHONOR_MARQUEE_BTN_TOP_RIGHT', 'Top right');
 define('_MB_TADHONOR_MARQUEE_BTN_BOTTOM_LEFT', 'Bottom left');
 define('_MB_TADHONOR_MARQUEE_BTN_BOTTOM_RIGHT', 'Bottom right');
 define('_MB_TADHONOR_MARQUEE_BTN_NONE', 'Hidden');
+define('_MB_TADHONOR_MORE', 'More honors');

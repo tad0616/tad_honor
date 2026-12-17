@@ -1,5 +1,5 @@
 <{if $block.content|default:false}>
-    <ul class="vertical_menu tad-honor-block-list">
+    <ul class="tad-honor-block-list">
         <{foreach from=$block.content item=data}>
             <li>
                 <a href="<{$xoops_url}>/modules/tad_honor/index.php?honor_sn=<{$data.honor_sn}>">
@@ -13,6 +13,6 @@
         <{/foreach}>
     </ul>
     <div class="text-end">
-        <a href="<{$xoops_url}>/modules/tad_honor/index.php" class="tad-honor-more"><span class="badge">more...</span></a>
+        <a href="<{$xoops_url}>/modules/tad_honor/index.php" class="tad-honor-more"><span class="badge"><{$smarty.const._MB_TADHONOR_MORE}></span></a>
     </div>
 <{/if}>
