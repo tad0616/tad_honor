@@ -1,3 +1,7 @@
+Tad Honor 3.3 (released on 2026-12-22)
+====================================
+1. Fix the honor marquee block not displaying or clipping vertically when scrolling up or down
+
 Tad Honor 3.2 (released on 2026-12-17)
 ====================================
 1. Fix text color, size and font set in the editor being lost after saving on XOOPS 2.5.x

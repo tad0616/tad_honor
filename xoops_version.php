@@ -15,7 +15,7 @@ $modversion['image']       = 'images/logo_' . ($xoopsConfig['language'] ?? 'tchi
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026-12-17'; // release: 2026-12-17 v3.2
+$modversion['release_date']        = '2026-12-22'; // release: 2026-12-22 v3.3 (marquee fix)
 $modversion['module_website_url']  = 'https://tad0616.net';
 $modversion['module_website_name'] = _MI_TADHONOR_AUTHOR_WEB;
 $modversion['module_status']       = 'release';
