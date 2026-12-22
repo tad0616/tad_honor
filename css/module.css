@@ -364,15 +364,6 @@
     .tad-honor-block-list a {
         transition: none;
     }
-
-    .tad-honor-marquee {
-        height: auto !important;
-        overflow: visible;
-    }
-
-    .tad-honor-marquee li {
-        white-space: normal;
-    }
 }
 
 /* AAA 對比：Bootstrap 預設按鈕與 badge 對比不足 7:1，於模組範圍內加深 */

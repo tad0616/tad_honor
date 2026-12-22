@@ -87,7 +87,8 @@ function tad_honor_marquee($options)
     list($limit, $font_size, $bg, $border, $direction, $speed, $button_position) = tad_honor_marquee_options($options);
     $block['options0'] = $limit;
     $block['options1'] = $font_size;
-    $block['height'] = round($font_size * 1.5, 2);
+    //計入 TadMarquee 項目上下 padding（共 1.5rem），避免向上／向下捲動時文字上下被裁切
+    $block['height'] = round($font_size * 1.5 + 1.5, 2);
     $block['options2'] = $bg;
     $block['text_color'] = tad_honor_marquee_text_color($bg);
     $block['options3'] = $border;
