@@ -22,3 +22,4 @@ define('_MD_TADHONOR_INVALID_DATE', 'Invalid release date');
 define('_MD_TADHONOR_INVALID_URL', 'Related links must start with http:// or https://');
 define('_MD_TADHONOR_DELETE_CONFIRM', 'Delete this honor roll entry?');
 define('_MD_TADHONOR_NEW_WINDOW', '(opens in a new window)');
+define('_MD_TADHONOR_NEED_TADTOOLS', 'This feature requires TadTools 4.1.3 or later. Please upgrade the TadTools module first.');

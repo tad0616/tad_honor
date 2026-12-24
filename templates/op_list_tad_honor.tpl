@@ -23,19 +23,6 @@
                 + '<a href="<{$xoops_url}>/modules/tad_honor/index.php?op=tad_honor_form&honor_sn=' + row.honor_sn + '" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="<{$smarty.const._TAD_EDIT}>" aria-label="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pencil" aria-hidden="true"></i></a>'
                 + '</span>';
         }
-        if (typeof downloadFile !== 'function') {
-            //附件小圖示的下載函式（整頁共用一份）
-            function downloadFile(sn, filename) {
-                var link = document.createElement('a');
-                link.href = 'index.php?op=tufdl&files_sn=' + encodeURIComponent(sn) + (filename ? '&fn=' + filename : '');
-                if (filename) {
-                    try { link.download = decodeURIComponent(filename); } catch (e) { /* 檔名解碼失敗時交給瀏覽器處理 */ }
-                }
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
-        }
     </script>
 
     <div id="confetti_content" class="tad-honor-card">

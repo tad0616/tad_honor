@@ -4,7 +4,9 @@ use XoopsModules\Tadtools\AccessibilityFixer;
 use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\Assets;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
@@ -42,8 +44,7 @@ switch ($op) {
 
     //下載檔案
     case 'tufdl':
-        $TadUpFiles = new TadUpFiles('tad_honor');
-        $TadUpFiles->add_file_counter($files_sn);
+        tad_honor_files()->downloadOrRedirect($files_sn);
         exit;
 
     default:
@@ -206,9 +207,7 @@ function show_one_tad_honor($honor_sn = 0)
     }
     $uid_name = $myts->htmlSpecialChars((string) $uid_name);
 
-    $TadUpFiles = new TadUpFiles('tad_honor');
-    $TadUpFiles->set_col('honor_sn', $honor_sn);
-    $show_honor_sn_files = $TadUpFiles->show_files('up_honor_sn', true, 'thumb', true);
+    $show_honor_sn_files = tad_honor_files()->item('honor_sn', $honor_sn)->render(description: true);
 
     $can_post = tad_honor_can_post();
     $can_manage = tad_honor_can_manage($honor_uid);
@@ -272,9 +271,8 @@ function delete_tad_honor($honor_sn = 0)
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_honor') . '` WHERE `honor_sn` = ?';
     Utility::query($sql, 'i', [$honor_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-    $TadUpFiles = new TadUpFiles('tad_honor');
-    $TadUpFiles->set_col('honor_sn', $honor_sn);
-    $TadUpFiles->del_files();
+    //前面已確認可以刪除整筆資料，其他人上傳的附件也一併刪除
+    tad_honor_files()->item('honor_sn', $honor_sn)->deleteAll(force: true);
     tad_honor_clear_json_cache();
 }
 
@@ -284,6 +282,10 @@ function list_tad_honor()
     global $xoopsTpl, $xoopsUser, $json_file;
     if (!is_file($json_file)) {
         mk_tad_honor_json();
+    }
+    //附件小圖示寫在 JSON 快取內，樣式與下載用的腳本由這裡載入
+    if (class_exists(Assets::class)) {
+        Assets::load();
     }
 
     $can_post = tad_honor_can_post();
@@ -313,21 +315,12 @@ function mk_tad_honor_json()
 
     $myts = \MyTextSanitizer::getInstance();
 
-    //一次查出哪些榮譽榜有附件，避免逐筆呼叫 show_files 造成 N+1 查詢
+    //一次查出哪些榮譽榜有附件，沒有附件的不必逐筆查詢
     $has_files = [];
     $sql = 'SELECT DISTINCT `col_sn` FROM `' . $xoopsDB->prefix('tad_honor_files_center') . '` WHERE `col_name` = ?';
     $result = Utility::query($sql, 's', ['honor_sn']) or Utility::web_error($sql, __FILE__, __LINE__);
     while (false !== ($row = $xoopsDB->fetchArray($result))) {
         $has_files[(int) $row['col_sn']] = true;
-    }
-
-    $TadUpFiles = new TadUpFiles('tad_honor');
-    if (method_exists($TadUpFiles, 'set_fancybox')) {
-        $TadUpFiles->set_fancybox(false);
-    }
-    if (property_exists($TadUpFiles, 'showDownloadFileJs')) {
-        //下載 JS 由列表樣板統一提供一份，不重複寫入每一列的 JSON
-        $TadUpFiles->showDownloadFileJs = false;
     }
 
     $sql = 'SELECT `honor_sn`, `honor_title`, `honor_date`, `honor_unit`, `honor_uid` FROM `' . $xoopsDB->prefix('tad_honor') . '` ORDER BY `honor_date` DESC, `honor_sn` DESC';
@@ -338,8 +331,7 @@ function mk_tad_honor_json()
         $honor_sn = (int) $honor['honor_sn'];
         $list_file = '';
         if (isset($has_files[$honor_sn])) {
-            $TadUpFiles->set_col('honor_sn', $honor_sn);
-            $list_file = (string) $TadUpFiles->show_files('up_honor_sn', true, 'small', true, false, null, null, false);
+            $list_file = tad_honor_files()->item('honor_sn', $honor_sn)->render('small', description: true, lightbox: false);
         }
         $honor_title = $myts->htmlSpecialChars($honor['honor_title']);
         $all_content[] = [
@@ -394,10 +386,7 @@ function update_tad_honor($honor_sn = 0)
     WHERE `honor_sn` = ?';
     Utility::query($sql, 'sssssi', [$input['honor_title'], $input['honor_date'], $input['honor_unit'], $input['honor_content'], $input['honor_url'], $honor_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-    $TadUpFiles = new TadUpFiles('tad_honor');
-    $TadUpFiles->set_col('honor_sn', $honor_sn);
-    $TadUpFiles->upload_file('up_honor_sn', '', '', '', '', true, false);
-    tad_honor_clear_json_cache();
+    tad_honor_save_files($honor_sn);
 
     return $honor_sn;
 }
@@ -423,12 +412,28 @@ function insert_tad_honor()
     //取得最後新增資料的流水編號
     $honor_sn = (int) $xoopsDB->getInsertId();
 
-    $TadUpFiles = new TadUpFiles('tad_honor');
-    $TadUpFiles->set_col('honor_sn', $honor_sn);
-    $TadUpFiles->upload_file('up_honor_sn', '', '', '', '', true, false);
-    tad_honor_clear_json_cache();
+    tad_honor_save_files($honor_sn);
 
     return $honor_sn;
+}
+
+//儲存附件並清除列表快取；有檔案不符規定時，其他檔案仍會存入，再到單筆頁顯示原因
+/**
+ * @param int $honor_sn
+ */
+function tad_honor_save_files($honor_sn)
+{
+    $error = '';
+    try {
+        tad_honor_files()->item('honor_sn', $honor_sn)->saveForm('up_honor_sn', description: '');
+    } catch (TadFilesException $e) {
+        $error = TadFiles::escape($e->getMessage());
+    }
+    tad_honor_clear_json_cache();
+
+    if ('' !== $error) {
+        redirect_header("index.php?honor_sn={$honor_sn}", 5, $error);
+    }
 }
 
 //tad_honor編輯表單
@@ -495,10 +500,7 @@ function tad_honor_form($honor_sn = 0)
     $editor = $CkEditor->render();
     $xoopsTpl->assign('honor_content_editor', $editor);
 
-    $TadUpFiles = new TadUpFiles('tad_honor');
-    $TadUpFiles->set_col('honor_sn', $honor_sn);
-    $up_honor_sn_form = $TadUpFiles->upform(true, 'up_honor_sn', '');
-    $xoopsTpl->assign('up_honor_sn_form', $up_honor_sn_form);
+    $xoopsTpl->assign('up_honor_sn_form', tad_honor_files()->item('honor_sn', $honor_sn ?: '')->form('up_honor_sn'));
 
     //加入Token安全機制
     $xoopsTpl->assign('token_form', tad_honor_token_form());

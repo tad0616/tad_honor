@@ -1,5 +1,22 @@
 <?php
+use XoopsModules\Tadtools\TadFiles;
+
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
+/**
+ * 附件工具，TadTools 版本不足時提示升級
+ *
+ * @return TadFiles
+ */
+function tad_honor_files()
+{
+    if (!class_exists(TadFiles::class)) {
+        xoops_loadLanguage('main', 'tad_honor');
+        redirect_header(XOOPS_URL . '/', 5, _MD_TADHONOR_NEED_TADTOOLS);
+    }
+
+    return TadFiles::module('tad_honor');
+}
 
 /**
  * 清理富文字 HTML，移除 script、事件屬性、javascript: 等危險內容
