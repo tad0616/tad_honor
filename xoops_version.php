@@ -4,7 +4,7 @@ global $xoopsConfig;
 
 //---模組基本資訊---//
 $modversion['name']        = _MI_TADHONOR_NAME;
-$modversion['version']     = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '3.4-Stable' : '3.4';
+$modversion['version']     = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '3.4.1-Stable' : '3.41';
 $modversion['description'] = _MI_TADHONOR_DESC;
 $modversion['author']      = _MI_TADHONOR_AUTHOR;
 $modversion['credits']     = _MI_TADHONOR_CREDITS;
@@ -15,7 +15,7 @@ $modversion['image']       = 'images/logo_' . ($xoopsConfig['language'] ?? 'tchi
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026-12-24'; // release: 2026-12-24 v3.4 (new attachment tool)
+$modversion['release_date']        = '2026-12-27'; // release: 2026-12-27 v3.4.1
 $modversion['module_website_url']  = 'https://tad0616.net';
 $modversion['module_website_name'] = _MI_TADHONOR_AUTHOR_WEB;
 $modversion['module_status']       = 'release';
