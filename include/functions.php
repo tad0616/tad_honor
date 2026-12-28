@@ -2,7 +2,9 @@
 use XoopsModules\Tadtools\TadFiles;
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
-
+if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
+    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+}
 /**
  * 附件工具，TadTools 版本不足時提示升級
  *
